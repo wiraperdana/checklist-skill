@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+.wrangler/
+node_modules/
+# Local personal workspace files, kept out of the public repository.
+AGENTS.md
+CLAUDE.md
+STATUS.md

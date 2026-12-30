@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Build a standalone HTML or Cloudflare Pages + D1 collaborative checklist app."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+TEMPLATES_DIR = SKILL_ROOT / "templates"
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+
+
+def validate_url(url: str, label: str) -> None:
+    if url and not (url.startswith("https://") or url.startswith("http://")):
+        raise ValueError(f"{label} must start with https:// or http:// (got: {url!r})")
+
+
+def validate_config(cfg: dict) -> None:
+    if not isinstance(cfg, dict):
+        raise ValueError("Config root must be a JSON object.")
+
+    project = cfg.get("project")
+    if not isinstance(project, dict):
+        raise ValueError("Missing 'project' object.")
+
+    slug = str(project.get("slug", "")).strip()
+    if not SLUG_RE.match(slug):
+        raise ValueError(
+            "project.slug must be lowercase kebab-case (2-63 chars, a-z, 0-9, '-')."
+        )
+    if not str(project.get("title", "")).strip():
+        raise ValueError("project.title is required.")
+
+    for idx, ref in enumerate(project.get("referenceLinks", [])):
+        validate_url(str(ref.get("url", "")), f"project.referenceLinks[{idx}].url")
+
+    owners = cfg.get("owners")
+    if not isinstance(owners, list) or not owners:
+        raise ValueError("'owners' must be a non-empty list.")
+    owner_ids = set()
+    for idx, owner in enumerate(owners):
+        oid = str(owner.get("id", "")).strip()
+        if not oid or oid in owner_ids:
+            raise ValueError(f"owners[{idx}].id must be non-empty and unique.")
+        if not str(owner.get("name", "")).strip():
+            raise ValueError(f"owners[{idx}].name is required.")
+        owner_ids.add(oid)
+
+    categories = cfg.get("categories")
+    if not isinstance(categories, list) or not categories:
+        raise ValueError("'categories' must be a non-empty list.")
+    cat_ids = set()
+    for idx, cat in enumerate(categories):
+        cid = str(cat.get("id", "")).strip()
+        if not cid or cid in cat_ids:
+            raise ValueError(f"categories[{idx}].id must be non-empty and unique.")
+        if not str(cat.get("title", "")).strip():
+            raise ValueError(f"categories[{idx}].title is required.")
+        cat_ids.add(cid)
+
+    items = cfg.get("items")
+    if not isinstance(items, list) or not items:
+        raise ValueError("'items' must be a non-empty list.")
+    item_ids = set()
+    for idx, item in enumerate(items):
+        iid = str(item.get("id", "")).strip()
+        if not iid or iid in item_ids:
+            raise ValueError(f"items[{idx}].id must be non-empty and unique.")
+        if not str(item.get("title", "")).strip():
+            raise ValueError(f"items[{idx}].title is required.")
+        if item.get("category") not in cat_ids:
+            raise ValueError(
+                f"items[{idx}].category {item.get('category')!r} not found in categories."
+            )
+        validate_url(str(item.get("defaultLink", "")), f"items[{idx}].defaultLink")
+        assignments = item.get("assignments")
+        if not isinstance(assignments, list) or not assignments:
+            raise ValueError(f"items[{idx}].assignments must be a non-empty list.")
+        for j, step in enumerate(assignments):
+            if step.get("ownerId") not in owner_ids:
+                raise ValueError(
+                    f"items[{idx}].assignments[{j}].ownerId {step.get('ownerId')!r} not found in owners."
+                )
+            if not str(step.get("action", "")).strip():
+                raise ValueError(f"items[{idx}].assignments[{j}].action is required.")
+        item_ids.add(iid)
+
+
+def render_html(cfg: dict, use_cloud_api: bool) -> str:
+    template = (TEMPLATES_DIR / "app.html").read_text(encoding="utf-8")
+    lang = str(cfg["project"].get("lang", "en")).strip() or "en"
+    title = html.escape(str(cfg["project"]["title"]).strip())
+    safe_json = json.dumps(cfg, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+    return (
+        template.replace("__LANG__", html.escape(lang))
+        .replace("__TITLE__", title)
+        .replace("__PROJECT_CONFIG_JSON__", safe_json)
+        .replace("__USE_CLOUD_API__", "true" if use_cloud_api else "false")
+    )
+
+
+def build_local(cfg: dict, out_path: Path) -> Path:
+    if out_path.is_dir() or out_path.suffix.lower() != ".html":
+        out_path.mkdir(parents=True, exist_ok=True)
+        target = out_path / f"{cfg['project']['slug']}.html"
+    else:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        target = out_path
+    target.write_text(render_html(cfg, use_cloud_api=False), encoding="utf-8")
+    return target
+
+
+def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str) -> Path:
+    slug = cfg["project"]["slug"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "public").mkdir(parents=True, exist_ok=True)
+    (out_dir / "functions" / "api").mkdir(parents=True, exist_ok=True)
+
+    (out_dir / "public" / "index.html").write_text(
+        render_html(cfg, use_cloud_api=True), encoding="utf-8"
+    )
+    shutil.copy2(TEMPLATES_DIR / "schema.sql", out_dir / "schema.sql")
+    shutil.copy2(
+        TEMPLATES_DIR / "functions" / "api" / "[[path]].js",
+        out_dir / "functions" / "api" / "[[path]].js",
+    )
+
+    compat_date = dt.date.today().isoformat()
+    resolved_d1_name = d1_name or f"{slug}-db"
+    resolved_d1_id = d1_id or "REPLACE_WITH_D1_DATABASE_ID"
+    wrangler_tmpl = (TEMPLATES_DIR / "wrangler.toml.tmpl").read_text(encoding="utf-8")
+    wrangler_toml = (
+        wrangler_tmpl.replace("__PROJECT_SLUG__", slug)
+        .replace("__COMPAT_DATE__", compat_date)
+        .replace("__D1_NAME__", resolved_d1_name)
+        .replace("__D1_ID__", resolved_d1_id)
+    )
+    (out_dir / "wrangler.toml").write_text(wrangler_toml, encoding="utf-8")
+
+    pkg = {
+        "name": slug,
+        "version": "1.0.0",
+        "private": True,
+        "scripts": {
+            "dev": "wrangler pages dev public",
+            "deploy": f"wrangler pages deploy public --project-name {slug}",
+        },
+    }
+    (out_dir / "package.json").write_text(
+        json.dumps(pkg, indent=2) + "\n", encoding="utf-8"
+    )
+
+    deploy_notes = f"""# Deploy {cfg['project']['title']} to Cloudflare Pages + D1
+
+1. Create the D1 database and copy its `database_id` into `wrangler.toml`:
+   ```bash
+   npx wrangler d1 create {resolved_d1_name}
+   ```
+2. Apply the SQLite schema remotely:
+   ```bash
+   npx wrangler d1 execute {resolved_d1_name} --remote --file=schema.sql
+   ```
+3. Create the Pages project and deploy:
+   ```bash
+   npx wrangler pages project create {slug} --production-branch main
+   npx wrangler pages deploy public --project-name {slug}
+   ```
+4. Bind D1 database `{resolved_d1_name}` to binding name `DB` in Cloudflare Dashboard (Pages > Settings > Functions > D1 database bindings), or keep `wrangler.toml` bound.
+5. Optional: set a `RESET_KEY` secret to enable authenticated `DELETE /api/reset` calls:
+   ```bash
+   npx wrangler pages secret put RESET_KEY --project-name {slug}
+   ```
+"""
+    (out_dir / "README-DEPLOY.md").write_text(deploy_notes, encoding="utf-8")
+    return out_dir
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Build a mini-PM web checklist app from project-config.json."
+    )
+    parser.add_argument("--config", required=True, help="Path to project-config.json")
+    parser.add_argument(
+        "--mode",
+        choices=["local", "cloudflare"],
+        default="local",
+        help="Output mode: single offline HTML ('local') or Cloudflare Pages + D1 project ('cloudflare').",
+    )
+    parser.add_argument(
+        "--out",
+        required=True,
+        help="Output HTML file path (local mode) or project directory (cloudflare mode).",
+    )
+    parser.add_argument("--d1-name", default="", help="Optional Cloudflare D1 database name.")
+    parser.add_argument("--d1-id", default="", help="Optional Cloudflare D1 database ID.")
+    args = parser.parse_args(argv)
+
+    cfg_path = Path(args.config)
+    if not cfg_path.is_file():
+        print(f"ERROR: config file not found: {cfg_path}", file=sys.stderr)
+        return 1
+
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        validate_config(cfg)
+    except Exception as exc:
+        print(f"ERROR: invalid config: {exc}", file=sys.stderr)
+        return 1
+
+    out_path = Path(args.out)
+    if args.mode == "local":
+        result = build_local(cfg, out_path)
+        print(f"Built local checklist HTML: {result}")
+    else:
+        result = build_cloudflare(cfg, out_path, args.d1_name, args.d1_id)
+        print(f"Built Cloudflare Pages + D1 project: {result}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

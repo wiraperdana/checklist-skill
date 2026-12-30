@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS checklist_tasks (
+  task_key TEXT PRIMARY KEY,
+  done INTEGER NOT NULL DEFAULT 0,
+  pic TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS checklist_doc_links (
+  link_key TEXT PRIMARY KEY,
+  url TEXT NOT NULL DEFAULT '',
+  label TEXT NOT NULL DEFAULT '',
+  is_final INTEGER NOT NULL DEFAULT 0,
+  updated_by TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
+);

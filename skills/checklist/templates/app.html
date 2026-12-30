@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__TITLE__</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f4f8;
+      --border: #dfe4ec;
+      --border-strong: #c7d0de;
+      --text: #162032;
+      --text-secondary: #4a5870;
+      --text-muted: #6e7d96;
+      --navy: #14365d;
+      --navy-soft: #eaf1f8;
+      --teal: #0f766e;
+      --teal-soft: #e6f6f4;
+      --amber: #b45309;
+      --amber-bg: #fff7e6;
+      --amber-border: #f5d08a;
+      --rose: #be123c;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --green: #15803d;
+      --green-bg: #ecfdf3;
+      --green-border: #bbf7d0;
+      --slate-badge: #eef2f6;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app { max-width: 1460px; margin: 0 auto; padding: 22px 20px 64px; }
+
+    .hero {
+      background: linear-gradient(135deg, #0f2947 0%, #173f6d 65%, #1d517a 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .hero-kicker {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.78); font-weight: 600; margin-bottom: 6px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.25; font-weight: 700; }
+    .hero-sub { margin: 0; font-size: 14px; color: rgba(255, 255, 255, 0.86); max-width: 820px; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn-hero {
+      background: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-hero:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-primary { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .btn-primary:hover { background: #1c4778; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .sync-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 13px;
+    }
+    .sync-left, .sync-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.15); font-size: 12px; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.warn { background: #fbbf24; }
+    .dot.err { background: #fb7185; }
+    .user-input {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff; border-radius: 8px; padding: 5px 10px; font-size: 13px; width: 170px;
+    }
+    .user-input::placeholder { color: rgba(255, 255, 255, 0.65); }
+    .ref-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ref-chip {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; text-decoration: none;
+      background: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .ref-chip:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow-sm);
+    }
+    .metric-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .metric-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .progress-track { height: 7px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--teal); transition: width 0.25s ease; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-secondary);
+      border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search-input, .select-input {
+      border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 10px;
+      font-size: 13px; background: var(--surface); color: var(--text);
+    }
+    .search-input { width: 230px; }
+
+    .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .sidebar {
+      position: sticky; top: 14px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm); max-height: calc(100vh - 28px); overflow-y: auto;
+    }
+    .sidebar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--navy); }
+    .outline-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+    .outline-item a {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 8px; font-size: 12.5px; color: var(--text-secondary);
+      text-decoration: none; border: 1px solid transparent;
+    }
+    .outline-item a:hover { background: var(--surface-subtle); color: var(--navy); }
+    .outline-pill { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--slate-badge); color: var(--text-secondary); }
+    .outline-pill.complete { background: var(--green-bg); color: var(--green); }
+
+    .section-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      margin-bottom: 16px; box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .section-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 15px 18px; background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+    }
+    .section-header h2 { margin: 0 0 3px; font-size: 16px; color: var(--navy); }
+    .section-desc { margin: 0; font-size: 13px; color: var(--text-secondary); }
+    .section-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .item-card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; background: var(--surface);
+    }
+    .item-card.all-done { border-color: var(--green-border); background: #fafefb; }
+    .item-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .item-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 4px; }
+    .code-tag {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: var(--navy-soft); color: var(--navy);
+    }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--slate-badge); color: var(--text-secondary); border: 1px solid var(--border);
+    }
+    .badge.urgent { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-border); }
+    .badge.soon { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .badge.done { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .badge.info { background: var(--teal-soft); color: var(--teal); border-color: #99f6e4; }
+    .item-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .item-meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+    .item-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .doc-link {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 3px 9px; border-radius: 6px; text-decoration: none;
+      background: var(--navy-soft); color: var(--navy); border: 1px solid #cbdcf0;
+    }
+    .doc-link.final { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+
+    .subtask-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .subtask-row {
+      display: grid; grid-template-columns: auto minmax(180px, 1.3fr) minmax(120px, 0.7fr) minmax(160px, 1fr);
+      gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+    }
+    .subtask-row.done { background: var(--green-bg); border-color: var(--green-border); }
+    .subtask-check { width: 17px; height: 17px; accent-color: var(--teal); cursor: pointer; }
+    .subtask-label { font-size: 13px; font-weight: 600; }
+    .subtask-owner { font-size: 11.5px; color: var(--text-secondary); }
+    .subtask-audit { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .inline-input {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 5px 8px; font-size: 12px; background: var(--surface); color: var(--text);
+    }
+
+    .gantt-wrap { overflow-x: auto; }
+    .gantt-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12.5px; }
+    .gantt-table th, .gantt-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .gantt-table th { background: var(--surface-subtle); color: var(--navy); font-weight: 700; }
+    .gantt-bar-cell { position: relative; min-width: 280px; }
+    .gantt-track { position: relative; height: 18px; background: var(--surface-subtle); border-radius: 6px; overflow: hidden; }
+    .gantt-bar {
+      position: absolute; top: 2px; bottom: 2px; border-radius: 4px;
+      background: var(--teal); color: #ffffff; font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; padding: 0 6px; white-space: nowrap;
+    }
+    .gantt-bar.urgent { background: var(--rose); }
+    .gantt-bar.amber { background: var(--amber); }
+    .gantt-bar.navy { background: var(--navy); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 14px; max-width: 480px; width: 100%;
+      padding: 20px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; color: var(--navy); }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .field input[type="text"], .field input[type="url"] {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .error-text { color: var(--rose); font-size: 12px; margin-top: 4px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #ffffff;
+      padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .subtask-row { grid-template-columns: auto 1fr; }
+    }
+    @media print {
+      .hero-actions, .toolbar, .sidebar, .btn, .toast, .modal-backdrop { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      .app { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-kicker" id="heroKicker"></div>
+          <h1 id="heroTitle"></h1>
+          <p class="hero-sub" id="heroSubtitle"></p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-hero" id="btnSyncNow" type="button">Sync</button>
+          <button class="btn btn-hero" id="btnCopySummary" type="button">Copy Summary</button>
+          <button class="btn btn-hero" id="btnExportJson" type="button">Export JSON</button>
+          <label class="btn btn-hero" style="margin:0;">
+            Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+          </label>
+          <button class="btn btn-hero" id="btnPrint" type="button">Print</button>
+        </div>
+      </div>
+
+      <div class="ref-links" id="refLinks"></div>
+
+      <div class="sync-bar">
+        <div class="sync-left">
+          <span class="status-pill"><span class="dot" id="syncDot"></span><span id="syncStatusText">Ready</span></span>
+          <span id="countdownText"></span>
+          <span id="lastSyncText"></span>
+        </div>
+        <div class="sync-right">
+          <label for="userNameInput" style="font-size:12px;opacity:0.85;">Your name:</label>
+          <input id="userNameInput" class="user-input" type="text" placeholder="e.g. Alex" maxlength="60" />
+        </div>
+      </div>
+    </header>
+
+    <section class="metrics" id="metricsRow"></section>
+
+    <section class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabOwner" type="button">By Owner / PIC</button>
+        <button class="tab-btn" id="tabCategory" type="button">By Phase / Category</button>
+        <button class="tab-btn" id="tabGantt" type="button">Timeline / Gantt</button>
+      </div>
+      <div class="filters">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search tasks, codes, notes..." />
+        <select id="statusFilter" class="select-input">
+          <option value="all">All items</option>
+          <option value="open">Pending only</option>
+          <option value="done">Completed only</option>
+          <option value="urgent">Urgent only</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span id="outlineTitle">Outline</span>
+          <span id="outlineCount"></span>
+        </div>
+        <ul class="outline-list" id="outlineList"></ul>
+      </aside>
+      <main id="contentArea"></main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="linkModal">
+    <div class="modal">
+      <h3 id="linkModalTitle">Edit Document Link</h3>
+      <form id="linkModalForm">
+        <div class="field">
+          <label for="linkUrlInput">Document URL (https://...)</label>
+          <input id="linkUrlInput" type="url" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="linkLabelInput">Label</label>
+          <input id="linkLabelInput" type="text" placeholder="e.g. Signed PDF / Final Draft" maxlength="120" />
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input id="linkFinalCheckbox" type="checkbox" />
+            Mark as final / signed artifact
+          </label>
+        </div>
+        <div class="error-text" id="linkModalError"></div>
+        <div class="modal-actions">
+          <button class="btn" id="btnRemoveLink" type="button">Remove</button>
+          <button class="btn" id="btnCancelLink" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG = __PROJECT_CONFIG_JSON__;
+    const USE_CLOUD_API = __USE_CLOUD_API__;
+    const STORAGE_KEY = "checklist_state_" + CONFIG.project.slug;
+    const USER_KEY = "checklist_user_" + CONFIG.project.slug;
+    const SYNC_INTERVAL_MS = 20000;
+
+    const state = {
+      activeTab: "owner",
+      search: "",
+      filter: "all",
+      records: {},
+      links: {},
+      editingLinkKey: null
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getUserName() {
+      const val = (document.getElementById("userNameInput").value || "").trim();
+      return val || "Team";
+    }
+
+    function makeTaskKey(itemId, ownerId, idx) {
+      return `${itemId}__${ownerId}__${idx}`;
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.records = parsed.records || {};
+          state.links = parsed.links || {};
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          records: state.records,
+          links: state.links,
+          savedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncStatusText");
+      dot.className = "dot" + (mode === "warn" ? " warn" : mode === "err" ? " err" : "");
+      label.textContent = text;
+    }
+
+    async function syncFromServer(silent = false) {
+      if (!USE_CLOUD_API) {
+        setSyncStatus("ok", "Local mode (browser storage)");
+        return;
+      }
+      setSyncStatus("warn", "Syncing...");
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Sync failed");
+        state.records = data.records || {};
+        state.links = data.links || {};
+        saveLocalCache();
+        setSyncStatus("ok", "Cloud synced (D1)");
+        document.getElementById("lastSyncText").textContent =
+          "Updated " + new Date(data.serverTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        render();
+        if (!silent) showToast("Synced with cloud database");
+      } catch (e) {
+        setSyncStatus("err", "Offline (using local cache)");
+        if (!silent) showToast("Cloud unreachable; showing cached state");
+      }
+    }
+
+    async function saveTask(taskKey, patch) {
+      const prev = state.records[taskKey] || { done: false, pic: "", note: "", by: "", at: "" };
+      const next = {
+        done: typeof patch.done === "boolean" ? patch.done : prev.done,
+        pic: typeof patch.pic === "string" ? patch.pic : prev.pic,
+        note: typeof patch.note === "string" ? patch.note : prev.note,
+        by: getUserName(),
+        at: new Date().toISOString()
+      };
+      state.records[taskKey] = next;
+      saveLocalCache();
+      render();
+
+      if (!USE_CLOUD_API) return;
+      try {
+        const res = await fetch("/api/task", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ taskKey, done: next.done, pic: next.pic, note: next.note, by: next.by })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
+        state.records[taskKey] = data.record;
+        saveLocalCache();
+        setSyncStatus("ok", "Cloud synced (D1)");
+      } catch (e) {
+        setSyncStatus("err", "Save failed (cached locally)");
+        showToast("Could not reach cloud; kept in local cache");
+      }
+    }
+
+    async function saveLink(linkKey, url, label, isFinal) {
+      const by = getUserName();
+      const at = new Date().toISOString();
+      if (!url) {
+        delete state.links[linkKey];
+      } else {
+        state.links[linkKey] = { url, label, isFinal: Boolean(isFinal), by, at };
+      }
+      saveLocalCache();
+      render();
+
+      if (!USE_CLOUD_API) {
+        showToast("Link saved locally");
+        return true;
+      }
+      try {
+        const res = await fetch("/api/link", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ linkKey, url, label, isFinal: Boolean(isFinal), by })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Failed to save link");
+        if (data.link) state.links[linkKey] = data.link;
+        else delete state.links[linkKey];
+        saveLocalCache();
+        showToast("Link saved to cloud");
+        return true;
+      } catch (e) {
+        showToast(e.message || "Could not save link");
+        return false;
+      }
+    }
+
+    function getAllTasks() {
+      const all = [];
+      for (const item of CONFIG.items) {
+        const steps = item.assignments && item.assignments.length
+          ? item.assignments
+          : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
+        steps.forEach((step, idx) => {
+          const key = makeTaskKey(item.id, step.ownerId, idx);
+          const rec = state.records[key] || { done: false, pic: "", note: "", by: "", at: "" };
+          all.push({ item, step, idx, key, rec });
+        });
+      }
+      return all;
+    }
+
+    function getOwnerById(id) {
+      return CONFIG.owners.find(o => o.id === id) || { id, name: id, shortName: id, priority: "P2" };
+    }
+
+    function matchesFilters(item) {
+      const q = state.search.trim().toLowerCase();
+      const steps = item.assignments || [];
+      const keys = steps.map((s, idx) => makeTaskKey(item.id, s.ownerId, idx));
+      const doneCount = keys.filter(k => state.records[k]?.done).length;
+      const allDone = keys.length > 0 && doneCount === keys.length;
+
+      if (state.filter === "open" && allDone) return false;
+      if (state.filter === "done" && !allDone) return false;
+      if (state.filter === "urgent" && item.urgency !== "urgent") return false;
+
+      if (!q) return true;
+      const hay = [
+        item.code, item.title, item.notes, item.deadline, item.format,
+        ...steps.map(s => s.action + " " + getOwnerById(s.ownerId).name),
+        ...keys.map(k => (state.records[k]?.pic || "") + " " + (state.records[k]?.note || ""))
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderMetrics() {
+      const tasks = getAllTasks();
+      const totalTasks = tasks.length;
+      const doneTasks = tasks.filter(t => t.rec.done).length;
+      const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      const urgentTasks = tasks.filter(t => t.item.urgency === "urgent");
+      const urgentDone = urgentTasks.filter(t => t.rec.done).length;
+
+      const totalItems = CONFIG.items.length;
+      const completedItems = CONFIG.items.filter(item => {
+        const steps = item.assignments || [];
+        return steps.length > 0 && steps.every((s, i) => state.records[makeTaskKey(item.id, s.ownerId, i)]?.done);
+      }).length;
+
+      const linkedCount = CONFIG.items.filter(item => state.links[item.id]?.url || item.defaultLink).length;
+
+      document.getElementById("metricsRow").innerHTML = `
+        <div class="metric-card">
+          <div class="metric-label">Overall Progress</div>
+          <div class="metric-value">${pct}%</div>
+          <div class="metric-sub">${doneTasks} / ${totalTasks} action items done</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Deliverables Complete</div>
+          <div class="metric-value">${completedItems} / ${totalItems}</div>
+          <div class="metric-sub">${totalItems - completedItems} remaining</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Urgent Priority</div>
+          <div class="metric-value">${urgentDone} / ${urgentTasks.length}</div>
+          <div class="metric-sub">${urgentTasks.length - urgentDone} urgent tasks open</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Artifacts Linked</div>
+          <div class="metric-value">${linkedCount} / ${totalItems}</div>
+          <div class="metric-sub">Documents with active URL</div>
+        </div>
+      `;
+    }
+
+    function renderItemCard(item, filterOwnerId = null) {
+      const steps = (item.assignments || []).map((step, idx) => ({ step, idx }))
+        .filter(x => !filterOwnerId || x.step.ownerId === filterOwnerId);
+      if (!steps.length) return "";
+
+      const allDone = steps.every(x => state.records[makeTaskKey(item.id, x.step.ownerId, x.idx)]?.done);
+      const overrideLink = state.links[item.id];
+      const activeUrl = overrideLink?.url || item.defaultLink || "";
+      const activeLabel = overrideLink?.label || item.defaultLinkLabel || "Open Document";
+      const isFinal = Boolean(overrideLink?.isFinal);
+
+      const urgencyBadge = item.urgency === "urgent"
+        ? `<span class="badge urgent">Urgent</span>`
+        : item.urgency === "soon"
+        ? `<span class="badge soon">Upcoming</span>`
+        : "";
+
+      const deadlineBadge = item.deadline ? `<span class="badge info">Due: ${escapeHtml(item.deadline)}</span>` : "";
+      const formatBadge = item.format ? `<span class="badge">${escapeHtml(item.format)}</span>` : "";
+      const doneBadge = allDone ? `<span class="badge done">Complete</span>` : "";
+
+      return `
+        <article class="item-card ${allDone ? "all-done" : ""}">
+          <div class="item-top">
+            <div>
+              <div class="item-title-row">
+                <span class="code-tag">${escapeHtml(item.code || item.id)}</span>
+                <span class="item-title">${escapeHtml(item.title)}</span>
+                ${urgencyBadge}${deadlineBadge}${formatBadge}${doneBadge}
+              </div>
+              ${item.notes ? `<div class="item-meta">${escapeHtml(item.notes)}</div>` : ""}
+              <div class="item-links">
+                ${activeUrl ? `<a class="doc-link ${isFinal ? "final" : ""}" href="${escapeHtml(activeUrl)}" target="_blank" rel="noopener noreferrer">${isFinal ? "[Final] " : ""}${escapeHtml(activeLabel)}</a>` : ""}
+                <button class="btn btn-sm" type="button" data-edit-link="${escapeHtml(item.id)}">${activeUrl ? "Edit Link" : "+ Add Link"}</button>
+              </div>
+            </div>
+          </div>
+          <div class="subtask-list">
+            ${steps.map(({ step, idx }) => {
+              const key = makeTaskKey(item.id, step.ownerId, idx);
+              const rec = state.records[key] || { done: false, pic: "", note: "", by: "", at: "" };
+              const owner = getOwnerById(step.ownerId);
+              const audit = rec.by && rec.at
+                ? `Updated by ${escapeHtml(rec.by)} at ${new Date(rec.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
+                : "";
+              return `
+                <div class="subtask-row ${rec.done ? "done" : ""}">
+                  <input class="subtask-check" type="checkbox" data-task-toggle="${escapeHtml(key)}" ${rec.done ? "checked" : ""} />
+                  <div>
+                    <div class="subtask-label">${escapeHtml(step.action)}</div>
+                    <div class="subtask-owner">Owner: ${escapeHtml(owner.shortName || owner.name)}</div>
+                    ${audit ? `<div class="subtask-audit">${audit}</div>` : ""}
+                  </div>
+                  <input class="inline-input" type="text" placeholder="PIC name" value="${escapeHtml(rec.pic)}" data-task-pic="${escapeHtml(key)}" />
+                  <input class="inline-input" type="text" placeholder="Status note / blocker" value="${escapeHtml(rec.note)}" data-task-note="${escapeHtml(key)}" />
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderByOwner() {
+      const outline = [];
+      const sections = [];
+
+      for (const owner of CONFIG.owners) {
+        const items = CONFIG.items.filter(item =>
+          matchesFilters(item) && (item.assignments || []).some(a => a.ownerId === owner.id)
+        );
+        if (!items.length) continue;
+
+        let total = 0, done = 0;
+        items.forEach(item => {
+          (item.assignments || []).forEach((a, idx) => {
+            if (a.ownerId === owner.id) {
+              total++;
+              if (state.records[makeTaskKey(item.id, a.ownerId, idx)]?.done) done++;
+            }
+          });
+        });
+
+        const anchor = "owner-" + owner.id;
+        outline.push({ anchor, label: owner.shortName || owner.name, done, total });
+
+        sections.push(`
+          <section class="section-card" id="${escapeHtml(anchor)}">
+            <div class="section-header">
+              <div>
+                <h2>${escapeHtml(owner.name)}</h2>
+                ${owner.summary ? `<p class="section-desc">${escapeHtml(owner.summary)}</p>` : ""}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge ${owner.priority === "P1" ? "urgent" : "info"}">${escapeHtml(owner.priority || "P2")} ${owner.priorityLabel ? "- " + escapeHtml(owner.priorityLabel) : ""}</span>
+                <span class="badge ${done === total && total > 0 ? "done" : ""}">${done}/${total}</span>
+                <button class="btn btn-sm" type="button" data-copy-owner="${escapeHtml(owner.id)}">Copy Owner Brief</button>
+              </div>
+            </div>
+            <div class="section-body">
+              ${items.map(item => renderItemCard(item, owner.id)).join("")}
+            </div>
+          </section>
+        `);
+      }
+
+      updateOutline("Owners / PIC", outline);
+      document.getElementById("contentArea").innerHTML = sections.join("") || `<div class="section-card"><div class="section-body">No matching tasks found.</div></div>`;
+    }
+
+    function renderByCategory() {
+      const outline = [];
+      const sections = [];
+
+      for (const cat of CONFIG.categories) {
+        const items = CONFIG.items.filter(item => item.category === cat.id && matchesFilters(item));
+        if (!items.length) continue;
+
+        let total = 0, done = 0;
+        items.forEach(item => {
+          (item.assignments || []).forEach((a, idx) => {
+            total++;
+            if (state.records[makeTaskKey(item.id, a.ownerId, idx)]?.done) done++;
+          });
+        });
+
+        const anchor = "cat-" + cat.id;
+        outline.push({ anchor, label: cat.title, done, total });
+
+        sections.push(`
+          <section class="section-card" id="${escapeHtml(anchor)}">
+            <div class="section-header">
+              <div>
+                <h2>${escapeHtml(cat.title)}</h2>
+                ${cat.desc ? `<p class="section-desc">${escapeHtml(cat.desc)}</p>` : ""}
+              </div>
+              <span class="badge ${done === total && total > 0 ? "done" : ""}">${done}/${total}</span>
+            </div>
+            <div class="section-body">
+              ${items.map(item => renderItemCard(item, null)).join("")}
+            </div>
+          </section>
+        `);
+      }
+
+      updateOutline("Phases / Categories", outline);
+      document.getElementById("contentArea").innerHTML = sections.join("") || `<div class="section-card"><div class="section-body">No matching tasks found.</div></div>`;
+    }
+
+    function renderGantt() {
+      const timelines = CONFIG.timelines || [];
+      const outline = timelines.map((t, i) => ({ anchor: "gantt-" + i, label: t.title, done: 0, total: (t.rows || []).length }));
+      updateOutline("Timelines", outline);
+
+      if (!timelines.length) {
+        document.getElementById("contentArea").innerHTML = `<div class="section-card"><div class="section-body">No timeline milestones configured.</div></div>`;
+        return;
+      }
+
+      document.getElementById("contentArea").innerHTML = timelines.map((tl, idx) => `
+        <section class="section-card" id="gantt-${idx}">
+          <div class="section-header">
+            <div>
+              <h2>${escapeHtml(tl.title)}</h2>
+              ${tl.subtitle ? `<p class="section-desc">${escapeHtml(tl.subtitle)}</p>` : ""}
+            </div>
+          </div>
+          <div class="section-body gantt-wrap">
+            <table class="gantt-table">
+              <thead>
+                <tr>
+                  <th style="width:28%;">Milestone / Workstream</th>
+                  <th style="width:18%;">Owner</th>
+                  <th style="width:16%;">Window</th>
+                  <th>Schedule</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(tl.rows || []).map(r => {
+                  const start = Math.max(0, Math.min(95, Number(r.startPct || 0)));
+                  const width = Math.max(5, Math.min(100 - start, Number(r.widthPct || 15)));
+                  const tone = ["urgent", "amber", "navy"].includes(r.tone) ? r.tone : "";
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(r.label)}</strong></td>
+                      <td>${escapeHtml(r.owner || "-")}</td>
+                      <td>${escapeHtml(r.window || "-")}</td>
+                      <td class="gantt-bar-cell">
+                        <div class="gantt-track">
+                          <div class="gantt-bar ${tone}" style="left:${start}%;width:${width}%;">${escapeHtml(r.tag || "")}</div>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function updateOutline(title, items) {
+      document.getElementById("outlineTitle").textContent = title;
+      document.getElementById("outlineCount").textContent = String(items.length);
+      document.getElementById("outlineList").innerHTML = items.map(x => `
+        <li class="outline-item">
+          <a href="#${escapeHtml(x.anchor)}">
+            <span>${escapeHtml(x.label)}</span>
+            <span class="outline-pill ${x.total > 0 && x.done === x.total ? "complete" : ""}">${x.done}/${x.total}</span>
+          </a>
+        </li>
+      `).join("");
+    }
+
+    function buildSummaryText(ownerId = null) {
+      const lines = [];
+      if (ownerId) {
+        const owner = getOwnerById(ownerId);
+        lines.push(`*${CONFIG.project.title} - ${owner.name}*`);
+        CONFIG.items.forEach(item => {
+          (item.assignments || []).forEach((a, idx) => {
+            if (a.ownerId !== ownerId) return;
+            const rec = state.records[makeTaskKey(item.id, a.ownerId, idx)] || {};
+            const mark = rec.done ? "[DONE]" : "[OPEN]";
+            const pic = rec.pic ? ` (PIC: ${rec.pic})` : "";
+            const note = rec.note ? ` - ${rec.note}` : "";
+            lines.push(`${mark} [${item.code || item.id}] ${a.action}${pic}${note}`);
+          });
+        });
+      } else {
+        const tasks = getAllTasks();
+        const done = tasks.filter(t => t.rec.done).length;
+        lines.push(`*${CONFIG.project.title}*`);
+        lines.push(`Progress: ${done}/${tasks.length} (${tasks.length ? Math.round((done / tasks.length) * 100) : 0}%)`);
+        lines.push("");
+        CONFIG.owners.forEach(owner => {
+          const ownTasks = tasks.filter(t => t.step.ownerId === owner.id);
+          if (!ownTasks.length) return;
+          const ownDone = ownTasks.filter(t => t.rec.done).length;
+          lines.push(`- ${owner.shortName || owner.name}: ${ownDone}/${ownTasks.length}`);
+        });
+      }
+      return lines.join("\n");
+    }
+
+    function updateCountdown() {
+      const el = document.getElementById("countdownText");
+      if (!CONFIG.project.deadlineIso) {
+        el.textContent = "";
+        return;
+      }
+      const target = new Date(CONFIG.project.deadlineIso).getTime();
+      const diff = target - Date.now();
+      if (Number.isNaN(target)) return;
+      if (diff <= 0) {
+        el.textContent = "Deadline reached";
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      el.textContent = `Deadline: ${d}d ${h}h ${m}m`;
+    }
+
+    function openLinkModal(itemId) {
+      const item = CONFIG.items.find(x => x.id === itemId);
+      if (!item) return;
+      state.editingLinkKey = itemId;
+      const existing = state.links[itemId];
+      document.getElementById("linkModalTitle").textContent = `Link for ${item.code || item.id}: ${item.title}`;
+      document.getElementById("linkUrlInput").value = existing?.url || item.defaultLink || "";
+      document.getElementById("linkLabelInput").value = existing?.label || item.defaultLinkLabel || "";
+      document.getElementById("linkFinalCheckbox").checked = Boolean(existing?.isFinal);
+      document.getElementById("linkModalError").textContent = "";
+      document.getElementById("linkModal").classList.add("open");
+    }
+
+    function closeLinkModal() {
+      state.editingLinkKey = null;
+      document.getElementById("linkModal").classList.remove("open");
+    }
+
+    function bindDynamicEvents() {
+      const area = document.getElementById("contentArea");
+      area.onchange = (e) => {
+        const t = e.target;
+        if (t.dataset.taskToggle) {
+          saveTask(t.dataset.taskToggle, { done: t.checked });
+        } else if (t.dataset.taskPic) {
+          saveTask(t.dataset.taskPic, { pic: t.value });
+        } else if (t.dataset.taskNote) {
+          saveTask(t.dataset.taskNote, { note: t.value });
+        }
+      };
+      area.onclick = (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.dataset.editLink) {
+          openLinkModal(btn.dataset.editLink);
+        } else if (btn.dataset.copyOwner) {
+          navigator.clipboard?.writeText(buildSummaryText(btn.dataset.copyOwner))
+            .then(() => showToast("Owner brief copied"))
+            .catch(() => showToast("Clipboard blocked by browser"));
+        }
+      };
+    }
+
+    function render() {
+      renderMetrics();
+      if (state.activeTab === "owner") renderByOwner();
+      else if (state.activeTab === "category") renderByCategory();
+      else renderGantt();
+    }
+
+    function init() {
+      document.getElementById("heroKicker").textContent = CONFIG.project.kicker || "Project Checklist";
+      document.getElementById("heroTitle").textContent = CONFIG.project.title;
+      document.getElementById("heroSubtitle").textContent = CONFIG.project.subtitle || "";
+
+      const refs = CONFIG.project.referenceLinks || [];
+      document.getElementById("refLinks").innerHTML = refs.map(r =>
+        `<a class="ref-chip" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.label)}</a>`
+      ).join("");
+
+      const userInput = document.getElementById("userNameInput");
+      userInput.value = localStorage.getItem(USER_KEY) || "";
+      userInput.addEventListener("change", () => localStorage.setItem(USER_KEY, userInput.value.trim()));
+
+      document.getElementById("tabOwner").onclick = () => switchTab("owner");
+      document.getElementById("tabCategory").onclick = () => switchTab("category");
+      document.getElementById("tabGantt").onclick = () => switchTab("gantt");
+
+      document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; render(); };
+      document.getElementById("statusFilter").onchange = (e) => { state.filter = e.target.value; render(); };
+      document.getElementById("btnSyncNow").onclick = () => syncFromServer(false);
+      document.getElementById("btnPrint").onclick = () => window.print();
+      document.getElementById("btnCopySummary").onclick = () => {
+        navigator.clipboard?.writeText(buildSummaryText(null))
+          .then(() => showToast("Full progress summary copied"))
+          .catch(() => showToast("Clipboard blocked by browser"));
+      };
+
+      document.getElementById("btnExportJson").onclick = () => {
+        const blob = new Blob([JSON.stringify({ project: CONFIG.project.slug, records: state.records, links: state.links }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${CONFIG.project.slug}-state.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("State exported as JSON");
+      };
+
+      document.getElementById("importJsonInput").onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          state.records = data.records || {};
+          state.links = data.links || {};
+          saveLocalCache();
+          render();
+          showToast("State imported from JSON");
+        } catch (err) {
+          showToast("Invalid JSON file");
+        }
+        e.target.value = "";
+      };
+
+      document.getElementById("btnCancelLink").onclick = closeLinkModal;
+      document.getElementById("btnRemoveLink").onclick = async () => {
+        if (!state.editingLinkKey) return;
+        await saveLink(state.editingLinkKey, "", "", false);
+        closeLinkModal();
+      };
+      document.getElementById("linkModalForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("linkUrlInput").value.trim();
+        const label = document.getElementById("linkLabelInput").value.trim();
+        const isFinal = document.getElementById("linkFinalCheckbox").checked;
+        if (url && !/^https?:\/\//i.test(url)) {
+          document.getElementById("linkModalError").textContent = "URL must start with https:// or http://";
+          return;
+        }
+        const ok = await saveLink(state.editingLinkKey, url, label, isFinal);
+        if (ok) closeLinkModal();
+      };
+
+      loadLocalCache();
+      bindDynamicEvents();
+      updateCountdown();
+      setInterval(updateCountdown, 30000);
+      render();
+      syncFromServer(true);
+      if (USE_CLOUD_API) setInterval(() => syncFromServer(true), SYNC_INTERVAL_MS);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
+      document.getElementById("tabCategory").classList.toggle("active", tab === "category");
+      document.getElementById("tabGantt").classList.toggle("active", tab === "gantt");
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
