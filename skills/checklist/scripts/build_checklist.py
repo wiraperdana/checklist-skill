@@ -17,6 +17,12 @@ TEMPLATES_DIR = SKILL_ROOT / "templates"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 
 
+def slugify(text: str, fallback: str = "project-checklist") -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    cleaned = cleaned[:62].strip("-")
+    return cleaned if len(cleaned) >= 2 else fallback
+
+
 def validate_url(url: str, label: str) -> None:
     if url and not (url.startswith("https://") or url.startswith("http://")):
         raise ValueError(f"{label} must start with https:// or http:// (got: {url!r})")
@@ -40,6 +46,10 @@ def validate_config(cfg: dict) -> None:
 
     for idx, ref in enumerate(project.get("referenceLinks", [])):
         validate_url(str(ref.get("url", "")), f"project.referenceLinks[{idx}].url")
+
+    for idx, dl in enumerate(project.get("deadlines", [])):
+        if not isinstance(dl, dict) or not str(dl.get("iso", "")).strip():
+            raise ValueError(f"project.deadlines[{idx}].iso is required.")
 
     owners = cfg.get("owners")
     if not isinstance(owners, list) or not owners:
@@ -80,6 +90,20 @@ def validate_config(cfg: dict) -> None:
                 f"items[{idx}].category {item.get('category')!r} not found in categories."
             )
         validate_url(str(item.get("defaultLink", "")), f"items[{idx}].defaultLink")
+        links = item.get("links", [])
+        if links:
+            if not isinstance(links, list):
+                raise ValueError(f"items[{idx}].links must be a list.")
+            link_ids = set()
+            for j, lk in enumerate(links):
+                if not isinstance(lk, dict):
+                    raise ValueError(f"items[{idx}].links[{j}] must be an object.")
+                lid = str(lk.get("id", f"link{j}")).strip()
+                if not lid or lid in link_ids:
+                    raise ValueError(f"items[{idx}].links[{j}].id must be unique.")
+                link_ids.add(lid)
+                validate_url(str(lk.get("url", "")), f"items[{idx}].links[{j}].url")
+
         assignments = item.get("assignments")
         if not isinstance(assignments, list) or not assignments:
             raise ValueError(f"items[{idx}].assignments must be a non-empty list.")
@@ -91,6 +115,173 @@ def validate_config(cfg: dict) -> None:
             if not str(step.get("action", "")).strip():
                 raise ValueError(f"items[{idx}].assignments[{j}].action is required.")
         item_ids.add(iid)
+
+
+def parse_markdown_to_config(md_path: Path, lang: str = "en", slug_override: str = "") -> dict:
+    """Convert a Markdown checklist or YAML-frontmatter STATUS.md into project-config.json."""
+    text = md_path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+
+    title = md_path.stem.replace("-", " ").replace("_", " ").title()
+    slug = slug_override or slugify(md_path.stem)
+    default_owner_name = "Project Team"
+    frontmatter_tasks: list[dict] = []
+
+    body_start = 0
+    if lines and lines[0].strip() == "---":
+        fm_end = -1
+        for i in range(1, len(lines)):
+            if lines[i].strip() == "---":
+                fm_end = i
+                break
+        if fm_end > 0:
+            fm_lines = lines[1:fm_end]
+            body_start = fm_end + 1
+            in_tasks = False
+            current_task: dict | None = None
+            for fl in fm_lines:
+                m_kv = re.match(r"^([a-zA-Z0-9_]+):\s*(.*)$", fl)
+                if m_kv and not fl.startswith(" "):
+                    key, val = m_kv.group(1), m_kv.group(2).strip().strip('"').strip("'")
+                    in_tasks = key == "tasks"
+                    if key == "title" and val:
+                        title = val
+                    elif key == "project" and val and not slug_override:
+                        slug = slugify(val)
+                    elif key == "owner" and val:
+                        default_owner_name = val
+                    continue
+                if in_tasks:
+                    m_id = re.match(r"^\s*-\s+id:\s*(.+)$", fl)
+                    if m_id:
+                        if current_task:
+                            frontmatter_tasks.append(current_task)
+                        current_task = {"id": m_id.group(1).strip().strip('"').strip("'"), "title": "", "status": "open"}
+                        continue
+                    if current_task is not None:
+                        m_sub = re.match(r"^\s+([a-zA-Z0-9_]+):\s*(.+)$", fl)
+                        if m_sub:
+                            current_task[m_sub.group(1)] = m_sub.group(2).strip().strip('"').strip("'")
+            if current_task:
+                frontmatter_tasks.append(current_task)
+
+    owners_map: dict[str, dict] = {}
+    categories: list[dict] = []
+    cat_ids: set[str] = set()
+    items: list[dict] = []
+
+    def ensure_owner(name: str) -> str:
+        oid = slugify(name, "team")
+        if oid not in owners_map:
+            owners_map[oid] = {
+                "id": oid,
+                "name": name,
+                "shortName": name,
+                "priority": "P1" if not owners_map else "P2",
+            }
+        return oid
+
+    def ensure_category(cat_title: str) -> str:
+        cid = slugify(cat_title, "general")
+        if cid not in cat_ids:
+            cat_ids.add(cid)
+            categories.append({"id": cid, "title": cat_title, "desc": ""})
+        return cid
+
+    if frontmatter_tasks:
+        cat_id = ensure_category("Tasks")
+        owner_id = ensure_owner(default_owner_name)
+        for idx, task in enumerate(frontmatter_tasks, start=1):
+            tid = task.get("id") or f"T{idx}"
+            ttitle = task.get("title") or tid
+            status = task.get("status", "open").lower()
+            urgency = "urgent" if status in ("blocked", "in_progress") else ""
+            item = {
+                "id": tid,
+                "code": tid,
+                "category": cat_id,
+                "title": ttitle,
+                "assignments": [{"ownerId": owner_id, "action": ttitle}],
+            }
+            if urgency:
+                item["urgency"] = urgency
+            if status and status != "open":
+                item["tags"] = [status]
+            items.append(item)
+
+    current_cat = "general"
+    task_counter = len(items)
+    for line in lines[body_start:]:
+        h1 = re.match(r"^#\s+(.+)$", line.strip())
+        if h1 and not frontmatter_tasks and title == md_path.stem.replace("-", " ").replace("_", " ").title():
+            title = h1.group(1).strip()
+            continue
+        h2 = re.match(r"^#{2,3}\s+(.+)$", line.strip())
+        if h2:
+            current_cat = ensure_category(h2.group(1).strip())
+            continue
+        m_chk = re.match(r"^\s*[-*]\s+\[([ xX])\]\s+(.+)$", line)
+        if m_chk:
+            if current_cat not in cat_ids:
+                current_cat = ensure_category("Checklist")
+            raw_text = m_chk.group(2).strip()
+            owner_match = re.search(r"@([A-Za-z0-9_.-]+)", raw_text)
+            owner_name = owner_match.group(1) if owner_match else default_owner_name
+            owner_id = ensure_owner(owner_name)
+
+            due_match = re.search(r"\[due:\s*([^\]]+)\]", raw_text, re.I)
+            deadline = due_match.group(1).strip() if due_match else ""
+
+            url_match = re.search(r"(https?://[^\s)]+)", raw_text)
+            link_url = url_match.group(1) if url_match else ""
+
+            tags = re.findall(r"#([A-Za-z0-9_-]+)", raw_text)
+            urgency = "urgent" if any(t.lower() in ("urgent", "p1", "blocker") for t in tags) else ""
+
+            clean_title = re.sub(r"@([A-Za-z0-9_.-]+)", "", raw_text)
+            clean_title = re.sub(r"\[due:\s*[^\]]+\]", "", clean_title, flags=re.I)
+            clean_title = re.sub(r"#([A-Za-z0-9_-]+)", "", clean_title)
+            clean_title = re.sub(r"https?://[^\s)]+", "", clean_title)
+            clean_title = re.sub(r"\s+", " ", clean_title).strip(" -()")
+            if not clean_title:
+                clean_title = raw_text
+
+            task_counter += 1
+            tid = f"T{task_counter}"
+            item = {
+                "id": tid,
+                "code": tid,
+                "category": current_cat,
+                "title": clean_title,
+                "assignments": [{"ownerId": owner_id, "action": clean_title}],
+            }
+            if deadline:
+                item["deadline"] = deadline
+            if urgency:
+                item["urgency"] = urgency
+            if tags:
+                item["tags"] = tags
+            if link_url:
+                item["defaultLink"] = link_url
+                item["defaultLinkLabel"] = "Reference"
+            items.append(item)
+
+    if not items:
+        raise ValueError(f"No Markdown checkboxes (- [ ]) or YAML tasks found in {md_path}")
+
+    return {
+        "project": {
+            "slug": slug,
+            "kicker": "Project Checklist",
+            "title": title,
+            "subtitle": f"Generated from {md_path.name}",
+            "lang": lang,
+        },
+        "owners": list(owners_map.values()),
+        "categories": categories,
+        "items": items,
+        "timelines": [],
+    }
 
 
 def render_html(cfg: dict, use_cloud_api: bool) -> str:
@@ -185,9 +376,18 @@ def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str) -> Path
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Build a mini-PM web checklist app from project-config.json."
+        description="Build a mini-PM web checklist app from project-config.json or Markdown/STATUS.md."
     )
-    parser.add_argument("--config", required=True, help="Path to project-config.json")
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--config", help="Path to project-config.json")
+    src.add_argument(
+        "--from-markdown",
+        help="Import tasks from a Markdown checklist (- [ ]) or YAML-frontmatter STATUS.md",
+    )
+    parser.add_argument("--lang", default="en", help="Language for --from-markdown (en or id).")
+    parser.add_argument("--slug", default="", help="Optional kebab-case slug override for --from-markdown.")
+    parser.add_argument("--dump-config", default="", help="Optional path to save normalized project-config.json.")
+    parser.add_argument("--check", action="store_true", help="Validate config only without writing build files.")
     parser.add_argument(
         "--mode",
         choices=["local", "cloudflare"],
@@ -196,23 +396,44 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--out",
-        required=True,
+        default="",
         help="Output HTML file path (local mode) or project directory (cloudflare mode).",
     )
     parser.add_argument("--d1-name", default="", help="Optional Cloudflare D1 database name.")
     parser.add_argument("--d1-id", default="", help="Optional Cloudflare D1 database ID.")
     args = parser.parse_args(argv)
 
-    cfg_path = Path(args.config)
-    if not cfg_path.is_file():
-        print(f"ERROR: config file not found: {cfg_path}", file=sys.stderr)
-        return 1
-
     try:
-        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if args.config:
+            cfg_path = Path(args.config)
+            if not cfg_path.is_file():
+                raise FileNotFoundError(f"config file not found: {cfg_path}")
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        else:
+            md_path = Path(args.from_markdown)
+            if not md_path.is_file():
+                raise FileNotFoundError(f"markdown file not found: {md_path}")
+            cfg = parse_markdown_to_config(md_path, lang=args.lang, slug_override=args.slug)
         validate_config(cfg)
     except Exception as exc:
         print(f"ERROR: invalid config: {exc}", file=sys.stderr)
+        return 1
+
+    if args.dump_config:
+        dump_path = Path(args.dump_config)
+        dump_path.parent.mkdir(parents=True, exist_ok=True)
+        dump_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote config JSON: {dump_path}")
+
+    if args.check:
+        print(
+            f"OK: {cfg['project']['slug']} "
+            f"({len(cfg['owners'])} owners, {len(cfg['categories'])} categories, {len(cfg['items'])} items)"
+        )
+        return 0
+
+    if not args.out:
+        print("ERROR: --out is required unless --check is set.", file=sys.stderr)
         return 1
 
     out_path = Path(args.out)

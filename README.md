@@ -1,17 +1,20 @@
 # checklist-skill
 
-An agent skill (`/checklist`) that turns any project plan, proposal, `STATUS.md`, or task list into a lightweight, interactive **mini project-management web app**. It generates either a single offline HTML file or a full collaborative **Cloudflare Pages + D1** web application with zero frontend framework bloat.
+An agent skill (`/checklist`) that turns any project plan, proposal, `STATUS.md`, or Markdown task list into a lightweight, interactive **mini project-management web app**. It generates either a single offline HTML file or a full collaborative **Cloudflare Pages + D1** web application with zero frontend framework dependencies.
 
 ## Features
 
-- **Dual workspace views:** Switch between **By Owner / PIC** and **By Phase / Category** with live search, status filters, and a sticky progress outline.
-- **Actionable task tracking:** Checkboxes, inline PIC input, blocker/status notes, and per-task updater/timestamp audit trails.
-- **Document & artifact link manager:** Attach or update document URLs per deliverable and flag final/signed artifacts.
-- **Gantt timeline tab:** Render one or more visual milestone schedules with urgency tones.
-- **Chat-ready reporting:** Copy full progress or per-owner briefs in one click, print cleanly, or export/import JSON state snapshots.
+- **Dual workspace views with live counters:** Switch between **By Owner / PIC** and **By Phase / Category**, complete with quick jump pills, sticky scroll-spy outline, and a back-to-top button.
+- **Filter chips and instant search:** Filter by All, Pending, Completed, Urgent, or custom item `tags`, plus live keyword search across codes, tasks, PIC names, and notes.
+- **Actionable task controls:** Per-task checkboxes, one-click bulk toggle per deliverable, inline PIC and blocker/status notes, and updater/timestamp audit trails.
+- **Multi-link document tracker:** Attach multiple template/deliverable URLs per card, mark final/signed artifacts, and revert overrides back to default template links.
+- **Gantt timelines and countdowns:** Render one or more visual milestone Gantt tables alongside live countdown badges.
+- **Bilingual UI (`en` and `id`):** Switch interface language automatically via `project.lang` (with optional `project.uiLabels` overrides).
+- **One-click reporting & portability:** Copy full or per-owner progress summaries for chat/WhatsApp, print cleanly to PDF, or export/import JSON snapshots.
+- **Markdown & `STATUS.md` importer:** Convert existing Markdown checklists (`- [ ] ... @Owner [due: ...] #tag`) or YAML-frontmatter `STATUS.md` files straight into a web board.
 - **Two deployment modes:**
   - **Local Mode (`--mode local`):** Single self-contained `.html` file backed by `localStorage` + JSON export/import.
-  - **Collaborative Mode (`--mode cloudflare`):** Full Cloudflare Pages + Functions + D1 SQLite project (`checklist_tasks` and `checklist_doc_links` tables) with 20-second auto-sync and offline cache fallback.
+  - **Collaborative Mode (`--mode cloudflare`):** Full Cloudflare Pages + Functions + D1 SQLite project (`checklist_tasks` and `checklist_doc_links`) with 20-second auto-sync, offline cache fallback, and secret-protected reset (`env.RESET_KEY`).
 
 ## Install
 
@@ -32,25 +35,36 @@ chmod +x install.sh
 
 If you manage skills with [Skillshare](https://github.com/runkids/skillshare), link `skills/checklist` into your Skillshare global source directory and run `skillshare sync -g`.
 
-For harnesses without native skills discovery, tell the agent: *"Read `skills/checklist/SKILL.md` and build a web checklist from this brief."*
-
 ## Quick CLI usage
 
 ```bash
+# Validate the included sample config
+python3 skills/checklist/scripts/build_checklist.py \
+  --config examples/sample-launch.json \
+  --check
+
 # Build a standalone offline HTML checklist
 python3 skills/checklist/scripts/build_checklist.py \
-  --config project-config.json \
+  --config examples/sample-launch.json \
   --mode local \
-  --out ./project-checklist.html
+  --out ./launch-checklist.html
 
 # Build a collaborative Cloudflare Pages + D1 project
 python3 skills/checklist/scripts/build_checklist.py \
-  --config project-config.json \
+  --config examples/sample-launch.json \
   --mode cloudflare \
   --out ./cloudflare-checklist/
+
+# Import directly from a Markdown checklist or STATUS.md
+python3 skills/checklist/scripts/build_checklist.py \
+  --from-markdown STATUS.md \
+  --lang en \
+  --dump-config ./project-config.json \
+  --mode local \
+  --out ./status-checklist.html
 ```
 
-See [skills/checklist/references/config-schema.md](skills/checklist/references/config-schema.md) for the full `project-config.json` schema and example.
+See [skills/checklist/references/config-schema.md](skills/checklist/references/config-schema.md) for full schema details.
 
 ## Test
 
@@ -61,6 +75,8 @@ bash test/test.sh
 ## Structure
 
 ```text
+examples/
+└── sample-launch.json
 skills/checklist/
 ├── SKILL.md
 ├── references/

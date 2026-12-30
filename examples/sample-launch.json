@@ -1,0 +1,144 @@
+{
+  "project": {
+    "slug": "q3-product-launch",
+    "kicker": "Mini PM Launch Board",
+    "title": "Q3 Product Launch Checklist",
+    "subtitle": "Track engineering readiness, documentation, legal approval, and rollout milestones in one shared board.",
+    "lang": "en",
+    "deadlines": [
+      { "label": "Code Freeze", "iso": "2027-09-20T17:00:00Z" },
+      { "label": "Public Launch", "iso": "2027-09-30T17:00:00Z" }
+    ],
+    "referenceLinks": [
+      { "label": "Launch Brief", "url": "https://example.com/launch-brief" },
+      { "label": "Release Folder", "url": "https://example.com/release-folder" }
+    ]
+  },
+  "owners": [
+    {
+      "id": "eng",
+      "name": "Engineering Team",
+      "shortName": "Engineering",
+      "priority": "P1",
+      "priorityLabel": "Critical path",
+      "summary": "Complete staging verification, rollback drill, and production cutover."
+    },
+    {
+      "id": "ops",
+      "name": "Operations & Legal",
+      "shortName": "Ops & Legal",
+      "priority": "P1",
+      "priorityLabel": "Sign-off required",
+      "summary": "Finalize privacy notice, support runbook, and release approval."
+    },
+    {
+      "id": "mkt",
+      "name": "Product Marketing",
+      "shortName": "Marketing",
+      "priority": "P2",
+      "priorityLabel": "Parallel",
+      "summary": "Prepare changelog, customer email, and launch announcement."
+    }
+  ],
+  "categories": [
+    {
+      "id": "release-gates",
+      "title": "A. Release Gates",
+      "desc": "Mandatory sign-offs before production traffic cutover."
+    },
+    {
+      "id": "go-to-market",
+      "title": "B. Go-to-Market Assets",
+      "desc": "External documentation and launch communications."
+    }
+  ],
+  "items": [
+    {
+      "id": "R1",
+      "code": "R1",
+      "category": "release-gates",
+      "title": "Production readiness & rollback drill",
+      "urgency": "urgent",
+      "deadline": "Sep 25, 2027",
+      "format": "Runbook + Sign-off",
+      "tags": ["Release Gate", "QA"],
+      "notes": "Verify zero-downtime migration and rollback in staging before freeze.",
+      "links": [
+        { "id": "runbook", "label": "Deploy Runbook", "url": "https://example.com/runbook" },
+        { "id": "qa", "label": "QA Sign-off Sheet", "url": "https://example.com/qa-sheet" }
+      ],
+      "assignments": [
+        { "ownerId": "eng", "action": "Run staging migration and rollback drill" },
+        { "ownerId": "ops", "action": "Approve incident response escalation list" }
+      ]
+    },
+    {
+      "id": "R2",
+      "code": "R2",
+      "category": "release-gates",
+      "title": "Privacy notice & compliance sign-off",
+      "urgency": "urgent",
+      "deadline": "Sep 26, 2027",
+      "format": "Signed PDF",
+      "tags": ["Legal", "Release Gate"],
+      "notes": "Confirm data retention clauses match production storage config.",
+      "defaultLink": "https://example.com/privacy-draft",
+      "defaultLinkLabel": "Privacy Draft",
+      "assignments": [
+        { "ownerId": "ops", "action": "Review and sign updated privacy policy" }
+      ]
+    },
+    {
+      "id": "M1",
+      "code": "M1",
+      "category": "go-to-market",
+      "title": "Release notes & customer rollout email",
+      "urgency": "soon",
+      "deadline": "Sep 29, 2027",
+      "format": "Markdown + Email",
+      "tags": ["Comms"],
+      "notes": "Schedule send 2 hours after production health checks turn green.",
+      "defaultLink": "https://example.com/release-notes",
+      "defaultLinkLabel": "Release Notes Draft",
+      "assignments": [
+        { "ownerId": "mkt", "action": "Finalize release notes and customer email copy" },
+        { "ownerId": "eng", "action": "Verify feature screenshots and API changelog" }
+      ]
+    }
+  ],
+  "timelines": [
+    {
+      "title": "Launch Sprint Schedule",
+      "subtitle": "Two-week schedule leading into public rollout.",
+      "rows": [
+        {
+          "label": "Code freeze & staging QA",
+          "owner": "Engineering",
+          "window": "Sep 16 - Sep 22",
+          "startPct": 0,
+          "widthPct": 45,
+          "tag": "QA",
+          "tone": "navy"
+        },
+        {
+          "label": "Legal review & launch comms",
+          "owner": "Ops & Marketing",
+          "window": "Sep 21 - Sep 28",
+          "startPct": 35,
+          "widthPct": 45,
+          "tag": "Review",
+          "tone": "amber"
+        },
+        {
+          "label": "Production cutover",
+          "owner": "Engineering",
+          "window": "Sep 30",
+          "startPct": 85,
+          "widthPct": 15,
+          "tag": "Go-Live",
+          "tone": "urgent"
+        }
+      ]
+    }
+  ]
+}
