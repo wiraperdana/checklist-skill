@@ -46,6 +46,50 @@
     }
 
     .app { max-width: 1460px; margin: 0 auto; padding: 22px 20px 64px; }
+    .app.locked { display: none; }
+
+    .auth-gate {
+      min-height: 100vh; display: none; align-items: center; justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #0f2947 0%, #173f6d 60%, #1d517a 100%);
+    }
+    .auth-gate.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 440px; background: var(--surface); color: var(--text);
+      border-radius: 16px; padding: 26px 24px; box-shadow: 0 22px 48px rgba(10, 20, 40, 0.35);
+    }
+    .auth-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 999px;
+      background: var(--navy-soft); color: var(--navy); margin-bottom: 10px;
+    }
+    .auth-card h2 { margin: 0 0 6px; font-size: 21px; color: var(--navy); line-height: 1.25; }
+    .auth-sub { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); }
+    .auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .auth-tab {
+      flex: 1; border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--text-secondary); border-radius: 8px; padding: 7px 10px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .auth-input {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; background: var(--surface); color: var(--text);
+    }
+    .auth-code-input { letter-spacing: 0.28em; font-weight: 700; font-size: 18px; text-align: center; }
+    .auth-info {
+      font-size: 12.5px; color: var(--teal); background: var(--teal-soft);
+      border: 1px solid #99f6e4; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .auth-warn {
+      font-size: 12.5px; color: var(--amber); background: var(--amber-bg);
+      border: 1px solid var(--amber-border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .auth-user-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #ffffff;
+      font-size: 12px; font-weight: 600;
+    }
 
     .hero {
       background: linear-gradient(135deg, #0f2947 0%, #173f6d 65%, #1d517a 100%);
@@ -376,6 +420,55 @@
   </style>
 </head>
 <body>
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-badge" id="authBadge"></div>
+      <h2 id="authTitle"></h2>
+      <p class="auth-sub" id="authSubtitle"></p>
+
+      <div class="auth-tabs" id="authMethodTabs" style="display:none;">
+        <button class="auth-tab active" id="authTabEmail" type="button"></button>
+        <button class="auth-tab" id="authTabTotp" type="button"></button>
+      </div>
+
+      <div class="auth-warn" id="authConfigWarn" style="display:none;"></div>
+      <div class="auth-info" id="authInfoMsg" style="display:none;"></div>
+
+      <form id="authEmailStepForm">
+        <div class="field">
+          <label for="authEmailInput" id="authEmailLabel"></label>
+          <input id="authEmailInput" class="auth-input" type="email" autocomplete="email" required />
+        </div>
+        <button class="btn btn-primary" id="btnSendOtp" type="submit" style="width:100%;justify-content:center;"></button>
+      </form>
+
+      <form id="authOtpVerifyForm" style="display:none;">
+        <div class="field">
+          <label for="authOtpCodeInput" id="authOtpCodeLabel"></label>
+          <input id="authOtpCodeInput" class="auth-input auth-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btnChangeEmail" type="button" style="flex:1;justify-content:center;"></button>
+          <button class="btn btn-primary" id="btnVerifyOtp" type="submit" style="flex:1.4;justify-content:center;"></button>
+        </div>
+      </form>
+
+      <form id="authTotpForm" style="display:none;">
+        <div class="field">
+          <label for="authTotpIdentityInput" id="authTotpIdentityLabel"></label>
+          <input id="authTotpIdentityInput" class="auth-input" type="text" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="authTotpCodeInput" id="authTotpCodeLabel"></label>
+          <input id="authTotpCodeInput" class="auth-input auth-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        </div>
+        <button class="btn btn-primary" id="btnVerifyTotp" type="submit" style="width:100%;justify-content:center;"></button>
+      </form>
+
+      <div class="error-text" id="authErrorMsg" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
   <div class="app" id="top">
     <header class="hero">
       <div class="hero-top">
@@ -405,6 +498,8 @@
           <span id="lastSyncText"></span>
         </div>
         <div class="sync-right">
+          <span class="auth-user-pill" id="authUserBadge" style="display:none;"></span>
+          <button class="btn btn-hero btn-sm" id="btnLogout" type="button" style="display:none;"></button>
           <label for="userNameInput" id="userNameLabel" style="font-size:12px;opacity:0.85;"></label>
           <input id="userNameInput" class="user-input" type="text" maxlength="60" />
         </div>
@@ -477,8 +572,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const CONFIG = __PROJECT_CONFIG_JSON__;
+    let CONFIG = __PROJECT_CONFIG_JSON__;
     const USE_CLOUD_API = __USE_CLOUD_API__;
+    const AUTH_MODE = "__AUTH_MODE__";
     const STORAGE_KEY = "checklist_state_" + CONFIG.project.slug;
     const USER_KEY = "checklist_user_" + CONFIG.project.slug;
     const SYNC_INTERVAL_MS = 20000;
@@ -572,7 +668,27 @@
         toastLinkSavedCloud: "Link saved to cloud",
         deadlineReached: "Deadline reached",
         updatedBy: "Updated by",
-        updatedAt: "at"
+        updatedAt: "at",
+        authBadge: "Private Board",
+        authSubtitle: "Sign in with a one-time code to open this checklist.",
+        authTabEmail: "Email OTP",
+        authTabTotp: "Authenticator (TOTP)",
+        authEmailLabel: "Authorized Email",
+        authEmailPlaceholder: "you@company.com",
+        authSendOtp: "Send 6-Digit Code",
+        authOtpCodeLabel: "6-Digit Code from Email",
+        authChangeEmail: "Change Email",
+        authVerifySignIn: "Verify & Sign In",
+        authTotpIdentityLabel: "Your Name or Email (optional)",
+        authTotpIdentityPlaceholder: "e.g. Alex or you@company.com",
+        authTotpCodeLabel: "6-Digit Authenticator Code",
+        authSignIn: "Sign In",
+        authLogout: "Sign Out",
+        authOtpSentPrefix: "Code sent to ",
+        authOtpSentSuffix: ". Expires in 10 minutes.",
+        authNoMethods: "Private login is enabled, but no OTP provider or TOTP secret is configured on the server yet.",
+        authSessionExpired: "Session expired. Please sign in again.",
+        toastSignedOut: "Signed out"
       },
       id: {
         syncBtn: "Segarkan",
@@ -662,7 +778,27 @@
         toastLinkSavedCloud: "Tautan disimpan ke cloud",
         deadlineReached: "Batas waktu tercapai",
         updatedBy: "Diperbarui",
-        updatedAt: "pukul"
+        updatedAt: "pukul",
+        authBadge: "Papan Privat",
+        authSubtitle: "Masuk dengan kode OTP satu kali untuk membuka papan checklist ini.",
+        authTabEmail: "OTP Email",
+        authTabTotp: "Authenticator (TOTP)",
+        authEmailLabel: "Email Terdaftar",
+        authEmailPlaceholder: "nama@organisasi.com",
+        authSendOtp: "Kirim Kode 6 Digit",
+        authOtpCodeLabel: "Kode 6 Digit dari Email",
+        authChangeEmail: "Ganti Email",
+        authVerifySignIn: "Verifikasi & Masuk",
+        authTotpIdentityLabel: "Nama atau Email Anda (opsional)",
+        authTotpIdentityPlaceholder: "mis. Budi atau nama@organisasi.com",
+        authTotpCodeLabel: "Kode 6 Digit Authenticator",
+        authSignIn: "Masuk",
+        authLogout: "Keluar",
+        authOtpSentPrefix: "Kode terkirim ke ",
+        authOtpSentSuffix: ". Berlaku 10 menit.",
+        authNoMethods: "Mode privat aktif, tetapi penyedia OTP email atau TOTP_SECRET belum diatur di server.",
+        authSessionExpired: "Sesi berakhir. Silakan masuk kembali.",
+        toastSignedOut: "Anda telah keluar"
       }
     };
 
@@ -677,7 +813,12 @@
       records: {},
       links: {},
       editingSlot: null,
-      dragging: null
+      dragging: null,
+      authEmail: "",
+      authMethods: { emailOtp: false, totp: false },
+      authActiveMethod: "email",
+      pendingOtpEmail: "",
+      syncTimer: null
     };
 
     function getKanbanColumns() {
@@ -881,13 +1022,27 @@
     async function syncFromServer(silent = false) {
       if (!USE_CLOUD_API) {
         setSyncStatus("ok", T.localReady);
-        return;
+        return true;
       }
       setSyncStatus("warn", T.syncing);
       try {
-        const res = await fetch("/api/state", { cache: "no-store" });
+        const res = await fetch("/api/state", { cache: "no-store", credentials: "same-origin" });
         const data = await res.json();
+        if (res.status === 401 || data.authRequired) {
+          showAuthGate(T.authSessionExpired);
+          return false;
+        }
         if (!res.ok || !data.ok) throw new Error(data.error || "Sync failed");
+        if (data.config && data.config.project) {
+          CONFIG = data.config;
+          renderProjectChrome();
+          renderFilterChips();
+          updateCountdowns();
+        }
+        if (data.userEmail) {
+          state.authEmail = data.userEmail;
+          updateAuthUserBadge();
+        }
         state.records = data.records || {};
         state.links = data.links || {};
         saveLocalCache();
@@ -896,9 +1051,11 @@
           new Date(data.serverTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         render();
         if (!silent) showToast(T.toastSynced);
+        return true;
       } catch (e) {
         setSyncStatus("err", T.offlineCache);
         if (!silent) showToast(T.toastOffline);
+        return false;
       }
     }
 
@@ -938,6 +1095,7 @@
       try {
         const res = await fetch("/api/task", {
           method: "PUT",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             taskKey,
@@ -949,6 +1107,10 @@
           })
         });
         const data = await res.json();
+        if (res.status === 401 || data.authRequired) {
+          showAuthGate(T.authSessionExpired);
+          return;
+        }
         if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
         state.records[taskKey] = data.record;
         saveLocalCache();
@@ -1005,10 +1167,15 @@
       try {
         const res = await fetch("/api/link", {
           method: "PUT",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ linkKey, url, label, isFinal: Boolean(isFinal), by })
         });
         const data = await res.json();
+        if (res.status === 401 || data.authRequired) {
+          showAuthGate(T.authSessionExpired);
+          return false;
+        }
         if (!res.ok || !data.ok) throw new Error(data.error || "Failed to save link");
         if (data.link) state.links[linkKey] = data.link;
         else delete state.links[linkKey];
@@ -1624,6 +1791,7 @@
       document.getElementById("btnPrint").textContent = T.printBtn;
       document.getElementById("userNameLabel").textContent = T.yourName;
       document.getElementById("userNameInput").placeholder = T.namePlaceholder;
+      document.getElementById("btnLogout").textContent = T.authLogout;
       document.getElementById("tabOwnerText").textContent = T.tabOwner;
       document.getElementById("tabCategoryText").textContent = T.tabCategory;
       document.getElementById("tabKanbanText").textContent = T.tabKanban;
@@ -1637,6 +1805,224 @@
       document.getElementById("btnRevertLink").textContent = T.modalRevert;
       document.getElementById("btnCancelLink").textContent = T.modalCancel;
       document.getElementById("btnSaveLink").textContent = T.modalSave;
+
+      document.getElementById("authBadge").textContent = T.authBadge;
+      document.getElementById("authTitle").textContent = CONFIG.project.title || "Project Checklist";
+      document.getElementById("authSubtitle").textContent = T.authSubtitle;
+      document.getElementById("authTabEmail").textContent = T.authTabEmail;
+      document.getElementById("authTabTotp").textContent = T.authTabTotp;
+      document.getElementById("authEmailLabel").textContent = T.authEmailLabel;
+      document.getElementById("authEmailInput").placeholder = T.authEmailPlaceholder;
+      document.getElementById("btnSendOtp").textContent = T.authSendOtp;
+      document.getElementById("authOtpCodeLabel").textContent = T.authOtpCodeLabel;
+      document.getElementById("btnChangeEmail").textContent = T.authChangeEmail;
+      document.getElementById("btnVerifyOtp").textContent = T.authVerifySignIn;
+      document.getElementById("authTotpIdentityLabel").textContent = T.authTotpIdentityLabel;
+      document.getElementById("authTotpIdentityInput").placeholder = T.authTotpIdentityPlaceholder;
+      document.getElementById("authTotpCodeLabel").textContent = T.authTotpCodeLabel;
+      document.getElementById("btnVerifyTotp").textContent = T.authSignIn;
+    }
+
+    function renderProjectChrome() {
+      document.getElementById("heroKicker").textContent = CONFIG.project.kicker || "Project Checklist";
+      document.getElementById("heroTitle").textContent = CONFIG.project.title || "Project Checklist";
+      document.getElementById("heroSubtitle").textContent = CONFIG.project.subtitle || "";
+      document.getElementById("authTitle").textContent = CONFIG.project.title || "Project Checklist";
+
+      const refs = CONFIG.project.referenceLinks || [];
+      document.getElementById("refLinks").innerHTML = refs.map(r =>
+        `<a class="ref-chip" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.label)}</a>`
+      ).join("");
+    }
+
+    function updateAuthUserBadge() {
+      const badge = document.getElementById("authUserBadge");
+      const btnLogout = document.getElementById("btnLogout");
+      if (AUTH_MODE !== "none" && state.authEmail) {
+        badge.textContent = state.authEmail;
+        badge.style.display = "inline-flex";
+        btnLogout.style.display = "inline-flex";
+        const userInput = document.getElementById("userNameInput");
+        if (!userInput.value.trim()) {
+          userInput.value = state.authEmail;
+        }
+      } else {
+        badge.style.display = "none";
+        btnLogout.style.display = AUTH_MODE !== "none" ? "inline-flex" : "none";
+      }
+    }
+
+    function switchAuthMethod(method) {
+      state.authActiveMethod = method;
+      document.getElementById("authTabEmail").classList.toggle("active", method === "email");
+      document.getElementById("authTabTotp").classList.toggle("active", method === "totp");
+      document.getElementById("authErrorMsg").textContent = "";
+      const hasEmail = Boolean(state.authMethods.emailOtp);
+      const hasTotp = Boolean(state.authMethods.totp);
+      document.getElementById("authEmailStepForm").style.display = method === "email" && hasEmail && !state.pendingOtpEmail ? "block" : "none";
+      document.getElementById("authOtpVerifyForm").style.display = method === "email" && hasEmail && state.pendingOtpEmail ? "block" : "none";
+      document.getElementById("authTotpForm").style.display = method === "totp" && hasTotp ? "block" : "none";
+    }
+
+    function showAuthGate(errorMessage = "") {
+      if (state.syncTimer) {
+        clearInterval(state.syncTimer);
+        state.syncTimer = null;
+      }
+      document.getElementById("top").classList.add("locked");
+      document.getElementById("authGate").classList.add("open");
+      document.getElementById("authErrorMsg").textContent = errorMessage || "";
+      document.getElementById("authInfoMsg").style.display = "none";
+      const hasEmail = Boolean(state.authMethods.emailOtp);
+      const hasTotp = Boolean(state.authMethods.totp);
+      document.getElementById("authMethodTabs").style.display = hasEmail && hasTotp ? "flex" : "none";
+      const warn = document.getElementById("authConfigWarn");
+      if (!hasEmail && !hasTotp) {
+        warn.textContent = T.authNoMethods;
+        warn.style.display = "block";
+        document.getElementById("authEmailStepForm").style.display = "none";
+        document.getElementById("authOtpVerifyForm").style.display = "none";
+        document.getElementById("authTotpForm").style.display = "none";
+      } else {
+        warn.style.display = "none";
+        const defaultMethod = hasEmail ? "email" : "totp";
+        switchAuthMethod(defaultMethod);
+      }
+    }
+
+    function hideAuthGate() {
+      document.getElementById("authGate").classList.remove("open");
+      document.getElementById("top").classList.remove("locked");
+    }
+
+    async function checkAuthAndStart() {
+      if (AUTH_MODE === "none" || !USE_CLOUD_API) {
+        hideAuthGate();
+        loadLocalCache();
+        renderProjectChrome();
+        renderFilterChips();
+        updateCountdowns();
+        render();
+        syncFromServer(true);
+        if (USE_CLOUD_API && !state.syncTimer) {
+          state.syncTimer = setInterval(() => syncFromServer(true), SYNC_INTERVAL_MS);
+        }
+        return;
+      }
+
+      document.getElementById("top").classList.add("locked");
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const data = await res.json();
+        state.authMethods = data.methods || { emailOtp: false, totp: false };
+        if (res.ok && data.authenticated) {
+          state.authEmail = data.email || "";
+          updateAuthUserBadge();
+          hideAuthGate();
+          const ok = await syncFromServer(true);
+          if (ok && !state.syncTimer) {
+            state.syncTimer = setInterval(() => syncFromServer(true), SYNC_INTERVAL_MS);
+          }
+          return;
+        }
+        showAuthGate("");
+      } catch (err) {
+        showAuthGate(T.toastOffline);
+      }
+    }
+
+    function bindAuthEvents() {
+      document.getElementById("authTabEmail").onclick = () => switchAuthMethod("email");
+      document.getElementById("authTabTotp").onclick = () => switchAuthMethod("totp");
+
+      document.getElementById("btnChangeEmail").onclick = () => {
+        state.pendingOtpEmail = "";
+        document.getElementById("authOtpCodeInput").value = "";
+        document.getElementById("authInfoMsg").style.display = "none";
+        switchAuthMethod("email");
+      };
+
+      document.getElementById("authEmailStepForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("authEmailInput").value.trim();
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = "";
+        try {
+          const res = await fetch("/api/auth/request-otp", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Failed to send code.");
+          state.pendingOtpEmail = email;
+          const info = document.getElementById("authInfoMsg");
+          info.textContent = `${T.authOtpSentPrefix}${email}${T.authOtpSentSuffix}`;
+          info.style.display = "block";
+          switchAuthMethod("email");
+          document.getElementById("authOtpCodeInput").focus();
+        } catch (err) {
+          errEl.textContent = err.message;
+        }
+      };
+
+      document.getElementById("authOtpVerifyForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const code = document.getElementById("authOtpCodeInput").value.trim();
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = "";
+        try {
+          const res = await fetch("/api/auth/verify-otp", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: state.pendingOtpEmail, code })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Invalid code.");
+          state.pendingOtpEmail = "";
+          document.getElementById("authOtpCodeInput").value = "";
+          await checkAuthAndStart();
+        } catch (err) {
+          errEl.textContent = err.message;
+        }
+      };
+
+      document.getElementById("authTotpForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("authTotpIdentityInput").value.trim();
+        const code = document.getElementById("authTotpCodeInput").value.trim();
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = "";
+        try {
+          const res = await fetch("/api/auth/verify-totp", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, code })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Invalid code.");
+          document.getElementById("authTotpCodeInput").value = "";
+          await checkAuthAndStart();
+        } catch (err) {
+          errEl.textContent = err.message;
+        }
+      };
+
+      document.getElementById("btnLogout").onclick = async () => {
+        try {
+          await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+        } catch (e) {}
+        state.authEmail = "";
+        state.records = {};
+        state.links = {};
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        updateAuthUserBadge();
+        showAuthGate("");
+        showToast(T.toastSignedOut);
+      };
     }
 
     function bindDynamicEvents() {
@@ -1742,14 +2128,8 @@
 
     function init() {
       bindStaticLabels();
-      document.getElementById("heroKicker").textContent = CONFIG.project.kicker || "Project Checklist";
-      document.getElementById("heroTitle").textContent = CONFIG.project.title;
-      document.getElementById("heroSubtitle").textContent = CONFIG.project.subtitle || "";
-
-      const refs = CONFIG.project.referenceLinks || [];
-      document.getElementById("refLinks").innerHTML = refs.map(r =>
-        `<a class="ref-chip" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.label)}</a>`
-      ).join("");
+      bindAuthEvents();
+      renderProjectChrome();
 
       const userInput = document.getElementById("userNameInput");
       userInput.value = localStorage.getItem(USER_KEY) || "";
@@ -1816,14 +2196,9 @@
       };
 
       window.addEventListener("scroll", updateActiveOutlineOnScroll, { passive: true });
-      loadLocalCache();
       bindDynamicEvents();
-      renderFilterChips();
-      updateCountdowns();
       setInterval(updateCountdowns, 30000);
-      render();
-      syncFromServer(true);
-      if (USE_CLOUD_API) setInterval(() => syncFromServer(true), SYNC_INTERVAL_MS);
+      checkAuthAndStart();
     }
 
     function switchTab(tab) {

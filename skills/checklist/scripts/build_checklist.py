@@ -345,17 +345,36 @@ def parse_markdown_to_config(md_path: Path, lang: str = "en", slug_override: str
     }
 
 
-def render_html(cfg: dict, use_cloud_api: bool) -> str:
+def render_html(cfg: dict, use_cloud_api: bool, auth_mode: str = "none") -> str:
     template = (TEMPLATES_DIR / "app.html").read_text(encoding="utf-8")
     lang = str(cfg["project"].get("lang", "en")).strip() or "en"
     title = html.escape(str(cfg["project"]["title"]).strip())
-    safe_json = json.dumps(cfg, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+    if auth_mode != "none":
+        embedded_cfg = {
+            "project": {
+                "slug": cfg["project"]["slug"],
+                "title": cfg["project"]["title"],
+                "kicker": cfg["project"].get("kicker", ""),
+                "lang": lang,
+                "uiLabels": cfg["project"].get("uiLabels", {}),
+            },
+            "owners": [],
+            "categories": [],
+            "items": [],
+            "timelines": [],
+        }
+    else:
+        embedded_cfg = cfg
+
+    safe_json = json.dumps(embedded_cfg, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
     return (
         template.replace("__LANG__", html.escape(lang))
         .replace("__TITLE__", title)
         .replace("__PROJECT_CONFIG_JSON__", safe_json)
         .replace("__USE_CLOUD_API__", "true" if use_cloud_api else "false")
+        .replace("__AUTH_MODE__", html.escape(auth_mode))
     )
 
 
@@ -366,19 +385,25 @@ def build_local(cfg: dict, out_path: Path) -> Path:
     else:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         target = out_path
-    target.write_text(render_html(cfg, use_cloud_api=False), encoding="utf-8")
+    target.write_text(render_html(cfg, use_cloud_api=False, auth_mode="none"), encoding="utf-8")
     return target
 
 
-def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str) -> Path:
+def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str, auth_mode: str = "none") -> Path:
     slug = cfg["project"]["slug"]
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "public").mkdir(parents=True, exist_ok=True)
     (out_dir / "functions" / "api").mkdir(parents=True, exist_ok=True)
 
     (out_dir / "public" / "index.html").write_text(
-        render_html(cfg, use_cloud_api=True), encoding="utf-8"
+        render_html(cfg, use_cloud_api=True, auth_mode=auth_mode), encoding="utf-8"
     )
+    server_cfg_js = (
+        f"export const AUTH_MODE = {json.dumps(auth_mode)};\n"
+        f"export const PROJECT_CONFIG = {json.dumps(cfg, ensure_ascii=False, indent=2)};\n"
+    )
+    (out_dir / "functions" / "api" / "_config.js").write_text(server_cfg_js, encoding="utf-8")
+
     shutil.copy2(TEMPLATES_DIR / "schema.sql", out_dir / "schema.sql")
     shutil.copy2(
         TEMPLATES_DIR / "functions" / "api" / "[[path]].js",
@@ -397,20 +422,70 @@ def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str) -> Path
     )
     (out_dir / "wrangler.toml").write_text(wrangler_toml, encoding="utf-8")
 
+    deploy_tmpl = (TEMPLATES_DIR / "deploy-cloudflare.sh.tmpl").read_text(encoding="utf-8")
+    deploy_sh = (
+        deploy_tmpl.replace("__PROJECT_SLUG__", slug)
+        .replace("__D1_NAME__", resolved_d1_name)
+        .replace("__AUTH_MODE__", auth_mode)
+    )
+    deploy_path = out_dir / "deploy.sh"
+    deploy_path.write_text(deploy_sh, encoding="utf-8")
+    deploy_path.chmod(0o755)
+
     pkg = {
         "name": slug,
         "version": "1.0.0",
         "private": True,
         "scripts": {
             "dev": "wrangler pages dev public",
-            "deploy": f"wrangler pages deploy public --project-name {slug}",
+            "deploy": "./deploy.sh",
+            "deploy:dry-run": "./deploy.sh --dry-run",
         },
     }
     (out_dir / "package.json").write_text(
         json.dumps(pkg, indent=2) + "\n", encoding="utf-8"
     )
 
+    auth_notes = ""
+    if auth_mode != "none":
+        auth_notes = f"""
+## Private access setup (auth mode: `{auth_mode}`)
+
+Project data stays on the server side (`functions/api/_config.js`) and is only returned after OTP login creates an `HttpOnly` session cookie. Set these Cloudflare Pages secrets before sharing the URL:
+
+```bash
+# Required signing secret (generate with: openssl rand -hex 32)
+npx wrangler pages secret put SESSION_SECRET --project-name {slug}
+
+# Email OTP: comma-separated emails or @domain.com wildcards
+npx wrangler pages secret put ALLOWED_EMAILS --project-name {slug}
+npx wrangler pages secret put RESEND_API_KEY --project-name {slug}
+# Optional sender address (default: Checklist Login <onboarding@resend.dev>)
+npx wrangler pages secret put OTP_FROM_EMAIL --project-name {slug}
+
+# Optional custom webhook instead of Resend (POST JSON {{email, code, projectTitle, expiresMinutes}})
+npx wrangler pages secret put OTP_WEBHOOK_URL --project-name {slug}
+
+# Optional RFC 6238 Authenticator TOTP fallback (Base32 secret)
+npx wrangler pages secret put TOTP_SECRET --project-name {slug}
+```
+"""
+
     deploy_notes = f"""# Deploy {cfg['project']['title']} to Cloudflare Pages + D1
+
+## Quick deploy script
+
+Preview commands first:
+```bash
+./deploy.sh --dry-run
+```
+
+Run full setup and upload (creates D1 if needed, applies `schema.sql`, creates the Pages project, and uploads `public/`):
+```bash
+./deploy.sh
+```
+
+## Manual steps
 
 1. Create the D1 database and copy its `database_id` into `wrangler.toml`:
    ```bash
@@ -430,6 +505,80 @@ def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str) -> Path
    ```bash
    npx wrangler pages secret put RESET_KEY --project-name {slug}
    ```
+{auth_notes}"""
+    (out_dir / "README-DEPLOY.md").write_text(deploy_notes, encoding="utf-8")
+    return out_dir
+
+
+def build_node(cfg: dict, out_dir: Path, auth_mode: str = "none") -> Path:
+    slug = cfg["project"]["slug"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "public").mkdir(parents=True, exist_ok=True)
+    (out_dir / "config").mkdir(parents=True, exist_ok=True)
+    (out_dir / "data").mkdir(parents=True, exist_ok=True)
+
+    (out_dir / "public" / "index.html").write_text(
+        render_html(cfg, use_cloud_api=True, auth_mode=auth_mode), encoding="utf-8"
+    )
+    (out_dir / "config" / "project-config.json").write_text(
+        json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    server_src = (TEMPLATES_DIR / "node" / "server.mjs").read_text(encoding="utf-8")
+    (out_dir / "server.mjs").write_text(
+        server_src.replace("__AUTH_MODE__", auth_mode), encoding="utf-8"
+    )
+    shutil.copy2(TEMPLATES_DIR / "node" / "Dockerfile", out_dir / "Dockerfile")
+
+    env_src = (TEMPLATES_DIR / "node" / "env.example").read_text(encoding="utf-8")
+    (out_dir / ".env.example").write_text(
+        env_src.replace("__AUTH_MODE__", auth_mode), encoding="utf-8"
+    )
+
+    pkg = {
+        "name": slug,
+        "version": "1.0.0",
+        "private": True,
+        "type": "module",
+        "engines": {"node": ">=18.0.0"},
+        "scripts": {
+            "start": "node server.mjs",
+        },
+    }
+    (out_dir / "package.json").write_text(
+        json.dumps(pkg, indent=2) + "\n", encoding="utf-8"
+    )
+
+    deploy_notes = f"""# Deploy {cfg['project']['title']} on Node.js / Docker Hosting
+
+This bundle has zero npm runtime dependencies (Node.js 18+ built-ins only) and persists state atomically to `DATA_DIR/state.json`. It deploys directly to any VPS (Coolify, Dokploy, Docker Compose), Railway, Fly.io, or Render.
+
+## Run locally
+
+```bash
+cp .env.example .env
+# Edit .env (set SESSION_SECRET and ALLOWED_EMAILS + RESEND_API_KEY/OTP_WEBHOOK_URL or TOTP_SECRET when private)
+node --env-file=.env server.mjs
+```
+
+## Run with Docker
+
+```bash
+docker build -t {slug} .
+docker run -d \\
+  --name {slug} \\
+  -p 8080:8080 \\
+  -v {slug}-data:/app/data \\
+  --env-file .env \\
+  {slug}
+```
+
+## Hosting notes
+
+- **Mount a persistent volume** at `/app/data` (or set `DATA_DIR`) so task updates, Kanban statuses, document links, and active OTP sessions survive container restarts.
+- **Health check endpoint:** `GET /healthz` returns HTTP `200`.
+- **Private mode (`AUTH_MODE={auth_mode}`):** `config/project-config.json` stays outside `public/` and is only served after a valid OTP or TOTP login sets an `HttpOnly` session cookie.
+- **HTTPS behind a reverse proxy:** Ensure your proxy sets `X-Forwarded-Proto: https` (or set `COOKIE_SECURE=1`) so session cookies carry the `Secure` attribute.
 """
     (out_dir / "README-DEPLOY.md").write_text(deploy_notes, encoding="utf-8")
     return out_dir
@@ -451,18 +600,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="Validate config only without writing build files.")
     parser.add_argument(
         "--mode",
-        choices=["local", "cloudflare"],
+        choices=["local", "cloudflare", "node"],
         default="local",
-        help="Output mode: single offline HTML ('local') or Cloudflare Pages + D1 project ('cloudflare').",
+        help="Output mode: single offline HTML ('local'), Cloudflare Pages + D1 ('cloudflare'), or self-hosted Node.js + Docker ('node').",
+    )
+    parser.add_argument(
+        "--auth",
+        choices=["none", "otp", "email-otp", "totp"],
+        default="none",
+        help="Private access mode for cloudflare/node builds: 'none' (public), 'otp' (Email OTP + optional TOTP fallback), 'email-otp', or 'totp'.",
+    )
+    parser.add_argument(
+        "--private",
+        action="store_true",
+        help="Shortcut for --auth otp (hides project data behind OTP login + HttpOnly session cookie).",
     )
     parser.add_argument(
         "--out",
         default="",
-        help="Output HTML file path (local mode) or project directory (cloudflare mode).",
+        help="Output HTML file path (local mode) or project directory (cloudflare/node mode).",
     )
     parser.add_argument("--d1-name", default="", help="Optional Cloudflare D1 database name.")
     parser.add_argument("--d1-id", default="", help="Optional Cloudflare D1 database ID.")
     args = parser.parse_args(argv)
+
+    auth_mode = "otp" if args.private and args.auth == "none" else args.auth
+    if args.mode == "local" and auth_mode != "none":
+        print(
+            "ERROR: --private / --auth requires a server-backed mode (--mode cloudflare or --mode node).",
+            file=sys.stderr,
+        )
+        return 1
 
     try:
         if args.config:
@@ -501,9 +669,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "local":
         result = build_local(cfg, out_path)
         print(f"Built local checklist HTML: {result}")
+    elif args.mode == "cloudflare":
+        result = build_cloudflare(cfg, out_path, args.d1_name, args.d1_id, auth_mode=auth_mode)
+        print(f"Built Cloudflare Pages + D1 project (auth={auth_mode}): {result}")
     else:
-        result = build_cloudflare(cfg, out_path, args.d1_name, args.d1_id)
-        print(f"Built Cloudflare Pages + D1 project: {result}")
+        result = build_node(cfg, out_path, auth_mode=auth_mode)
+        print(f"Built Node.js + Docker collaborative project (auth={auth_mode}): {result}")
     return 0
 
 

@@ -1,11 +1,12 @@
 # checklist-skill
 
-An agent skill (`/checklist`) that turns any project plan, proposal, `STATUS.md`, or Markdown task list into a lightweight, interactive **mini project-management web app**. It generates either a single offline HTML file or a full collaborative **Cloudflare Pages + D1** web application with zero frontend framework dependencies.
+An agent skill (`/checklist`) that turns any project plan, proposal, `STATUS.md`, or Markdown task list into a lightweight, interactive **mini project-management web app**. It generates a single offline HTML file, a collaborative **Cloudflare Pages + D1** app, or a self-hosted **Node.js + Docker** app with zero frontend framework dependencies and optional private OTP/TOTP login.
 
 ## Features
 
 - **Four workspace views with live counters:** Switch between **By Owner / PIC**, **By Phase / Category**, **Kanban Board**, and **Timeline & Gantt**, with quick jump pills, a sticky scroll-spy outline, and a back-to-top button.
-- **Interactive Kanban board:** Track work across four default columns (`To Do`, `In Progress`, `Blocked`, `Done`) or custom `project.kanbanColumns`. Move cards with drag-and-drop or column dropdowns, switch between Deliverable and Action Item cards, and stay synced with checkboxes and D1.
+- **Interactive Kanban board:** Track work across four default columns (`To Do`, `In Progress`, `Blocked`, `Done`) or custom `project.kanbanColumns`. Move cards with drag-and-drop or column dropdowns, switch between Deliverable and Action Item cards, and stay synced with checkboxes and backend storage.
+- **Private OTP login & `HttpOnly` sessions (`--private`):** Protect team boards with 6-digit Email OTP (Resend or custom webhook with allowlist, 10-minute TTL, cooldown, and attempt cap) plus optional RFC 6238 Authenticator TOTP fallback. In private mode, project data stays on the server side until a valid session cookie is issued.
 - **Filter chips and instant search:** Filter by All, Pending, Completed, Urgent, or custom item `tags`, plus live keyword search across codes, tasks, PIC names, and notes.
 - **Actionable task controls:** Per-task checkboxes, one-click bulk toggle per deliverable, inline PIC and blocker/status notes, and updater/timestamp audit trails.
 - **Multi-link document tracker:** Attach multiple template or deliverable URLs per card, mark final/signed artifacts, and revert overrides back to default template links.
@@ -13,9 +14,10 @@ An agent skill (`/checklist`) that turns any project plan, proposal, `STATUS.md`
 - **Bilingual UI (`en` and `id`) and natural-prose pass:** Switch interface language via `project.lang` (with optional `project.uiLabels` overrides), and run an automatic natural-prose review (`/humanizer` when installed for English, equivalent direct-writing pass for Indonesian) on drafted copy while keeping codes, dates, PIC names, and URLs intact.
 - **One-click reporting & portability:** Copy full or per-owner progress summaries for chat/WhatsApp, print cleanly to PDF, or export/import JSON snapshots.
 - **Markdown & `STATUS.md` importer:** Convert existing Markdown checklists (`- [ ]` / `- [x] ... @Owner [due: ...] #tag`) or YAML-frontmatter `STATUS.md` files straight into a web board with initial Kanban statuses.
-- **Two deployment modes:**
+- **Three deployment modes:**
   - **Local Mode (`--mode local`):** Single self-contained `.html` file backed by `localStorage` + JSON export/import.
-  - **Collaborative Mode (`--mode cloudflare`):** Full Cloudflare Pages + Functions + D1 SQLite project (`checklist_tasks` with Kanban `status` migration and `checklist_doc_links`) with 20-second auto-sync, offline cache fallback, and secret-protected reset (`env.RESET_KEY`).
+  - **Cloudflare Mode (`--mode cloudflare`):** Full Cloudflare Pages + Functions + D1 SQLite project (`deploy.sh` with `--dry-run`, `checklist_tasks`, `checklist_doc_links`, `checklist_otp_codes`, `checklist_sessions`), 20-second auto-sync, and secret-protected reset (`env.RESET_KEY`).
+  - **Node.js + Docker Mode (`--mode node`):** Zero-dependency Node.js 18+ server (`server.mjs`, `Dockerfile`, `.env.example`) with atomic file storage and `/healthz`, ready for VPS (Coolify, Dokploy, Docker Compose), Railway, Fly.io, or Render.
 
 ## Install
 
@@ -50,11 +52,19 @@ python3 skills/checklist/scripts/build_checklist.py \
   --mode local \
   --out ./launch-checklist.html
 
-# Build a collaborative Cloudflare Pages + D1 project
+# Build a collaborative Cloudflare Pages + D1 project (add --private for OTP/TOTP login)
 python3 skills/checklist/scripts/build_checklist.py \
   --config examples/sample-launch.json \
   --mode cloudflare \
+  --private \
   --out ./cloudflare-checklist/
+
+# Build a self-hosted Node.js + Docker project (VPS, Coolify, Railway, Fly.io, Render)
+python3 skills/checklist/scripts/build_checklist.py \
+  --config examples/sample-launch.json \
+  --mode node \
+  --private \
+  --out ./node-checklist/
 
 # Import directly from a Markdown checklist or STATUS.md
 python3 skills/checklist/scripts/build_checklist.py \
@@ -86,9 +96,14 @@ skills/checklist/
 │   └── build_checklist.py
 └── templates/
     ├── app.html
+    ├── deploy-cloudflare.sh.tmpl
     ├── schema.sql
     ├── wrangler.toml.tmpl
-    └── functions/api/[[path]].js
+    ├── functions/api/[[path]].js
+    └── node/
+        ├── Dockerfile
+        ├── env.example
+        └── server.mjs
 test/
 └── test.sh
 install.sh

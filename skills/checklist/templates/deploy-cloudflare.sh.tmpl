@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_SLUG="__PROJECT_SLUG__"
+D1_NAME="__D1_NAME__"
+AUTH_MODE="__AUTH_MODE__"
+DRY_RUN=0
+
+if [[ "${1:-}" == "--dry-run" ]]; then
+  DRY_RUN=1
+fi
+
+run_cmd() {
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    printf '[dry-run] %s\n' "$*"
+  else
+    "$@"
+  fi
+}
+
+echo "Deploying $PROJECT_SLUG (D1: $D1_NAME, auth: $AUTH_MODE)"
+
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  npx wrangler whoami >/dev/null
+fi
+
+if grep -q 'REPLACE_WITH_D1_DATABASE_ID' wrangler.toml; then
+  echo "Creating D1 database $D1_NAME..."
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[dry-run] npx wrangler d1 create $D1_NAME (and update database_id in wrangler.toml)"
+  else
+    d1_out="$(npx wrangler d1 create "$D1_NAME")"
+    printf '%s\n' "$d1_out"
+    d1_id="$(printf '%s\n' "$d1_out" | grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1 || true)"
+    if [[ -z "$d1_id" ]]; then
+      echo "Could not parse database_id automatically. Copy it into wrangler.toml and re-run ./deploy.sh." >&2
+      exit 1
+    fi
+    python3 - "$d1_id" <<'PY'
+import sys
+from pathlib import Path
+p = Path("wrangler.toml")
+p.write_text(p.read_text(encoding="utf-8").replace("REPLACE_WITH_D1_DATABASE_ID", sys.argv[1]), encoding="utf-8")
+PY
+    echo "Updated wrangler.toml with database_id=$d1_id"
+  fi
+fi
+
+echo "Applying D1 schema..."
+run_cmd npx wrangler d1 execute "$D1_NAME" --remote --file=schema.sql
+
+echo "Ensuring Cloudflare Pages project exists..."
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo "[dry-run] npx wrangler pages project create $PROJECT_SLUG --production-branch main"
+else
+  npx wrangler pages project create "$PROJECT_SLUG" --production-branch main 2>/dev/null || true
+fi
+
+echo "Uploading Pages bundle..."
+run_cmd npx wrangler pages deploy public --project-name "$PROJECT_SLUG"
+
+if [[ "$AUTH_MODE" != "none" ]]; then
+  cat <<EOF
+
+Next step for private mode ($AUTH_MODE): configure secrets in Cloudflare Pages:
+  npx wrangler pages secret put SESSION_SECRET --project-name $PROJECT_SLUG
+  npx wrangler pages secret put ALLOWED_EMAILS --project-name $PROJECT_SLUG
+  npx wrangler pages secret put RESEND_API_KEY --project-name $PROJECT_SLUG
+  # Optional custom webhook instead of Resend:
+  npx wrangler pages secret put OTP_WEBHOOK_URL --project-name $PROJECT_SLUG
+  # Optional Authenticator TOTP fallback (Base32):
+  npx wrangler pages secret put TOTP_SECRET --project-name $PROJECT_SLUG
+EOF
+fi

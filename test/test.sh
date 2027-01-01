@@ -65,7 +65,7 @@ cat > "$tmp_dir/id-project.json" <<'JSON'
 JSON
 
 python3 "$builder" --config "$tmp_dir/id-project.json" --mode local --out "$tmp_dir/id.html" >/dev/null
-if grep -qE '__PROJECT_CONFIG_JSON__|__USE_CLOUD_API__|__TITLE__|__LANG__' "$tmp_dir/id.html"; then
+if grep -qE '__PROJECT_CONFIG_JSON__|__USE_CLOUD_API__|__AUTH_MODE__|__TITLE__|__LANG__' "$tmp_dir/id.html"; then
   echo "FAIL: unreplaced template placeholders found" >&2
   exit 1
 fi
@@ -91,16 +91,21 @@ assert_ok "Generated inline JavaScript passes node --check"
 
 # 5. Cloudflare mode build
 python3 "$builder" --config "$sample" --mode cloudflare --out "$tmp_dir/cf" --d1-name launch-db --d1-id test-id-123 >/dev/null
-for f in public/index.html functions/api/[[path]].js schema.sql wrangler.toml package.json README-DEPLOY.md; do
+for f in public/index.html functions/api/[[path]].js functions/api/_config.js schema.sql wrangler.toml deploy.sh package.json README-DEPLOY.md; do
   test -f "$tmp_dir/cf/$f"
 done
+test -x "$tmp_dir/cf/deploy.sh"
+bash -n "$tmp_dir/cf/deploy.sh"
+(cd "$tmp_dir/cf" && ./deploy.sh --dry-run | grep -q 'wrangler pages deploy public')
 grep -q 'const USE_CLOUD_API = true;' "$tmp_dir/cf/public/index.html"
+grep -q 'const AUTH_MODE = "none";' "$tmp_dir/cf/public/index.html"
 grep -q 'id="tabKanban"' "$tmp_dir/cf/public/index.html"
 grep -q 'status TEXT NOT NULL DEFAULT' "$tmp_dir/cf/schema.sql"
+grep -q 'checklist_sessions' "$tmp_dir/cf/schema.sql"
 grep -q 'ALTER TABLE checklist_tasks ADD COLUMN status' "$tmp_dir/cf/functions/api/[[path]].js"
 grep -q 'database_name = "launch-db"' "$tmp_dir/cf/wrangler.toml"
 grep -q 'database_id = "test-id-123"' "$tmp_dir/cf/wrangler.toml"
-assert_ok "Cloudflare mode generates complete Pages + D1 scaffold with Kanban status column"
+assert_ok "Cloudflare mode generates complete Pages + D1 scaffold with Kanban status, OTP tables, and deploy.sh"
 
 # 6. Cloudflare Pages Function passes ESM syntax check
 node --input-type=module --check < "$tmp_dir/cf/functions/api/[[path]].js"
@@ -212,12 +217,215 @@ if python3 "$builder" --config "$tmp_dir/bad-status.json" --check 2>/dev/null; t
 fi
 assert_ok "Validator rejects unknown Kanban column status"
 
-# 14. SKILL.md documents Kanban board and adaptive humanizer pass
+# 14. Reject --private / --auth with --mode local
+if python3 "$builder" --config "$sample" --mode local --private --out "$tmp_dir/bad-local.html" 2>/dev/null; then
+  echo "FAIL: expected error when combining --mode local with --private" >&2
+  exit 1
+fi
+assert_ok "Builder rejects --private on --mode local"
+
+# 15. Private Cloudflare mode hides project items from public/index.html
+python3 "$builder" --config "$sample" --mode cloudflare --private --out "$tmp_dir/cf-priv" >/dev/null
+grep -q 'const AUTH_MODE = "otp";' "$tmp_dir/cf-priv/public/index.html"
+if grep -q 'Production readiness & rollback drill' "$tmp_dir/cf-priv/public/index.html"; then
+  echo "FAIL: sensitive item leaked into static public/index.html in private mode" >&2
+  exit 1
+fi
+grep -q 'Production readiness & rollback drill' "$tmp_dir/cf-priv/functions/api/_config.js"
+assert_ok "Private Cloudflare build keeps project items off static HTML and inside server _config.js"
+
+# 16. Private Node.js + Docker mode build and syntax checks
+python3 "$builder" --config "$sample" --mode node --private --out "$tmp_dir/node-priv" >/dev/null
+for f in public/index.html config/project-config.json server.mjs Dockerfile .env.example package.json README-DEPLOY.md; do
+  test -f "$tmp_dir/node-priv/$f"
+done
+node --check "$tmp_dir/node-priv/server.mjs"
+if grep -q 'Production readiness & rollback drill' "$tmp_dir/node-priv/public/index.html"; then
+  echo "FAIL: sensitive item leaked into static public/index.html in Node private mode" >&2
+  exit 1
+fi
+assert_ok "Private Node.js + Docker build generates valid server bundle without leaking items into HTML"
+
+# 17. Live Node.js private server integration test (401 gate, Email OTP, TOTP, Kanban save, Logout)
+node - "$tmp_dir/node-priv" <<'NODE'
+const { spawn } = require("node:child_process");
+const crypto = require("node:crypto");
+const path = require("node:path");
+
+function base32ToBuffer(secret) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const cleaned = secret.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = 0, value = 0;
+  const bytes = [];
+  for (const ch of cleaned) {
+    const idx = alphabet.indexOf(ch);
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+function makeTotp(secret) {
+  const key = base32ToBuffer(secret);
+  const counter = Math.floor(Date.now() / 1000 / 30);
+  const msg = Buffer.alloc(8);
+  msg.writeUInt32BE(Math.floor(counter / 0x100000000), 0);
+  msg.writeUInt32BE(counter >>> 0, 4);
+  const sig = crypto.createHmac("sha1", key).update(msg).digest();
+  const offset = sig[sig.length - 1] & 0x0f;
+  const binCode = ((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff);
+  return String(binCode % 1000000).padStart(6, "0");
+}
+
+(async () => {
+  const dir = process.argv[2];
+  const totpSecret = "JBSWY3DPEHPK3PXP";
+  const child = spawn(process.execPath, [path.join(dir, "server.mjs")], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      HOST: "127.0.0.1",
+      PORT: "0",
+      DATA_DIR: path.join(dir, "data"),
+      SESSION_SECRET: "unit-test-secret",
+      ALLOWED_EMAILS: "alice@example.com, @trusted.org",
+      TOTP_SECRET: totpSecret,
+      OTP_DEV_LOG: "1"
+    }
+  });
+
+  let stderrBuf = "";
+  let baseUrl = "";
+  const ready = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Server startup timed out")), 5000);
+    child.stdout.on("data", chunk => {
+      const text = chunk.toString();
+      const m = text.match(/http:\/\/127\.0\.0\.1:(\d+)/);
+      if (m) {
+        clearTimeout(timer);
+        baseUrl = `http://127.0.0.1:${m[1]}`;
+        resolve();
+      }
+    });
+    child.stderr.on("data", chunk => { stderrBuf += chunk.toString(); });
+    child.on("exit", code => reject(new Error(`Server exited early (${code}): ${stderrBuf}`)));
+  });
+
+  try {
+    await ready;
+
+    // Health check
+    const health = await fetch(`${baseUrl}/healthz`);
+    if (health.status !== 200) throw new Error("Expected 200 from /healthz");
+
+    // Unauthenticated /api/state must fail closed (401)
+    const unauth = await fetch(`${baseUrl}/api/state`);
+    if (unauth.status !== 401) throw new Error(`Expected 401 unauth state, got ${unauth.status}`);
+
+    // Unauthorized email must be rejected (403)
+    const badEmail = await fetch(`${baseUrl}/api/auth/request-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "intruder@evil.com" })
+    });
+    if (badEmail.status !== 403) throw new Error(`Expected 403 for unauthorized email, got ${badEmail.status}`);
+
+    // Authorized email receives OTP via dev log
+    const reqOtp = await fetch(`${baseUrl}/api/auth/request-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "alice@example.com" })
+    });
+    if (reqOtp.status !== 200) throw new Error(`Expected 200 for request-otp, got ${reqOtp.status}`);
+
+    const otpMatch = stderrBuf.match(/\[OTP_DEV_LOG\] email=alice@example\.com code=(\d{6})/);
+    if (!otpMatch) throw new Error("Did not capture dev OTP code from stderr");
+    const otpCode = otpMatch[1];
+
+    // Wrong OTP must fail (401)
+    const wrongCode = otpCode === "000000" ? "111111" : "000000";
+    const badVerify = await fetch(`${baseUrl}/api/auth/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "alice@example.com", code: wrongCode })
+    });
+    if (badVerify.status !== 401) throw new Error(`Expected 401 for wrong OTP, got ${badVerify.status}`);
+
+    // Correct OTP sets HttpOnly session cookie
+    const okVerify = await fetch(`${baseUrl}/api/auth/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "alice@example.com", code: otpCode })
+    });
+    if (okVerify.status !== 200) throw new Error(`Expected 200 for valid OTP, got ${okVerify.status}`);
+    const setCookie = okVerify.headers.get("set-cookie") || "";
+    if (!setCookie.includes("HttpOnly") || !setCookie.includes("chk_session_")) {
+      throw new Error(`Expected HttpOnly session cookie, got: ${setCookie}`);
+    }
+    const cookiePair = setCookie.split(";")[0];
+
+    // Authenticated /api/state returns full config and records
+    const authedState = await fetch(`${baseUrl}/api/state`, { headers: { Cookie: cookiePair } });
+    if (authedState.status !== 200) throw new Error(`Expected 200 authed state, got ${authedState.status}`);
+    const stateJson = await authedState.json();
+    if (!stateJson.config || !Array.isArray(stateJson.config.items) || stateJson.config.items.length < 1) {
+      throw new Error("Expected server-side config.items after auth");
+    }
+    if (stateJson.userEmail !== "alice@example.com") {
+      throw new Error(`Unexpected userEmail: ${stateJson.userEmail}`);
+    }
+
+    // Update task status (Kanban) and verify persistence
+    const putTask = await fetch(`${baseUrl}/api/task`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Cookie: cookiePair },
+      body: JSON.stringify({ taskKey: "R2__ops__0", status: "in_progress", done: false, note: "Reviewing clause 4" })
+    });
+    if (putTask.status !== 200) throw new Error(`Expected 200 on PUT /api/task, got ${putTask.status}`);
+
+    const afterPut = await (await fetch(`${baseUrl}/api/state`, { headers: { Cookie: cookiePair } })).json();
+    if (afterPut.records["R2__ops__0"]?.status !== "in_progress") {
+      throw new Error("Kanban status update did not persist");
+    }
+
+    // Logout revokes session cookie
+    const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, { method: "POST", headers: { Cookie: cookiePair } });
+    if (logoutRes.status !== 200) throw new Error("Expected 200 on logout");
+    const afterLogout = await fetch(`${baseUrl}/api/state`, { headers: { Cookie: cookiePair } });
+    if (afterLogout.status !== 401) throw new Error(`Expected 401 after logout, got ${afterLogout.status}`);
+
+    // Fallback Authenticator TOTP login works
+    const totpRes = await fetch(`${baseUrl}/api/auth/verify-totp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "bob@trusted.org", code: makeTotp(totpSecret) })
+    });
+    if (totpRes.status !== 200) throw new Error(`Expected 200 for valid TOTP, got ${totpRes.status}`);
+    const totpCookie = (totpRes.headers.get("set-cookie") || "").split(";")[0];
+    const totpState = await fetch(`${baseUrl}/api/state`, { headers: { Cookie: totpCookie } });
+    if (totpState.status !== 200) throw new Error("Expected 200 from /api/state using TOTP session");
+  } finally {
+    child.kill("SIGTERM");
+  }
+})().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
+NODE
+assert_ok "Live Node.js private server passes end-to-end OTP, TOTP, HttpOnly session, Kanban persistence, and logout checks"
+
+# 18. SKILL.md documents Kanban board, private OTP/TOTP, Node hosting, and adaptive humanizer pass
 grep -q 'Kanban Board' "$repo_dir/skills/checklist/SKILL.md"
 grep -q '/humanizer' "$repo_dir/skills/checklist/SKILL.md"
-assert_ok "SKILL.md documents Kanban board and /humanizer natural-prose pass"
+grep -q -- '--private' "$repo_dir/skills/checklist/SKILL.md"
+grep -q -- '--mode node' "$repo_dir/skills/checklist/SKILL.md"
+assert_ok "SKILL.md documents Kanban board, private OTP/TOTP, Node hosting, and /humanizer pass"
 
-# 15. Public hygiene check (no hardcoded personal workspace paths or private project strings)
+# 19. Public hygiene check (no hardcoded personal workspace paths or private project strings)
 if grep -rnE 'WiraOS|/Users/|IURC|Kemdiktisaintek' "$repo_dir/skills" "$repo_dir/examples" "$repo_dir/README.md" "$repo_dir/install.sh"; then
   echo "FAIL: private workspace strings leaked into public skill files" >&2
   exit 1
