@@ -45,6 +45,40 @@ function normalizeTaskStatus(rawStatus, done) {
   return { done: 0, status: validStatus };
 }
 
+function sanitizeFieldsMap(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw)) {
+    if (count >= 40) break;
+    const key = String(k || "").trim().slice(0, 48);
+    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(key)) continue;
+    if (v === null || v === undefined) continue;
+    if (typeof v === "number" && Number.isFinite(v)) {
+      out[key] = v;
+      count++;
+    } else if (typeof v === "boolean") {
+      out[key] = v;
+      count++;
+    } else if (Array.isArray(v)) {
+      out[key] = v.slice(0, 20).map(x => String(x || "").trim().slice(0, 60)).filter(Boolean);
+      count++;
+    } else if (typeof v === "string") {
+      out[key] = v.slice(0, 400);
+      count++;
+    }
+  }
+  return out;
+}
+
+function parseJsonSafe(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
 function getCookieName() {
   const slug = String(PROJECT_CONFIG?.project?.slug || "checklist")
     .replace(/[^a-z0-9_-]/gi, "_");
@@ -258,6 +292,7 @@ async function ensureTables(db) {
       status TEXT NOT NULL DEFAULT '',
       pic TEXT NOT NULL DEFAULT '',
       note TEXT NOT NULL DEFAULT '',
+      fields_json TEXT NOT NULL DEFAULT '{}',
       updated_by TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL DEFAULT ''
     )`
@@ -271,12 +306,29 @@ async function ensureTables(db) {
     // Column already exists on migrated databases.
   }
 
+  try {
+    await db.prepare(
+      "ALTER TABLE checklist_tasks ADD COLUMN fields_json TEXT NOT NULL DEFAULT '{}'"
+    ).run();
+  } catch (e) {
+    // Column already exists on migrated databases.
+  }
+
   await db.prepare(
     `CREATE TABLE IF NOT EXISTS checklist_doc_links (
       link_key TEXT PRIMARY KEY,
       url TEXT NOT NULL DEFAULT '',
       label TEXT NOT NULL DEFAULT '',
       is_final INTEGER NOT NULL DEFAULT 0,
+      updated_by TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT ''
+    )`
+  ).run();
+
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS checklist_meta (
+      meta_key TEXT PRIMARY KEY,
+      value_json TEXT NOT NULL DEFAULT '{}',
       updated_by TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL DEFAULT ''
     )`
@@ -510,6 +562,7 @@ export async function onRequest(context) {
     try {
       await env.DB.prepare("DELETE FROM checklist_tasks").run();
       await env.DB.prepare("DELETE FROM checklist_doc_links").run();
+      await env.DB.prepare("DELETE FROM checklist_meta").run();
       return jsonResponse({ ok: true, message: "Checklist state reset." });
     } catch (err) {
       return jsonResponse({ ok: false, error: "Failed to reset checklist state." }, 500);
@@ -524,11 +577,15 @@ export async function onRequest(context) {
   if (url.pathname === "/api/state" && request.method === "GET") {
     try {
       const { results: taskRows } = await env.DB.prepare(
-        "SELECT task_key, done, status, pic, note, updated_by, updated_at FROM checklist_tasks"
+        "SELECT task_key, done, status, pic, note, fields_json, updated_by, updated_at FROM checklist_tasks"
       ).all();
 
       const { results: linkRows } = await env.DB.prepare(
         "SELECT link_key, url, label, is_final, updated_by, updated_at FROM checklist_doc_links"
+      ).all();
+
+      const { results: metaRows } = await env.DB.prepare(
+        "SELECT meta_key, value_json FROM checklist_meta"
       ).all();
 
       const records = {};
@@ -540,6 +597,7 @@ export async function onRequest(context) {
           status,
           pic: row.pic || "",
           note: row.note || "",
+          fields: sanitizeFieldsMap(parseJsonSafe(row.fields_json, {})),
           by: row.updated_by || "",
           at: row.updated_at || ""
         };
@@ -558,12 +616,18 @@ export async function onRequest(context) {
         }
       }
 
+      const meta = {};
+      for (const row of metaRows || []) {
+        meta[row.meta_key] = parseJsonSafe(row.value_json, []);
+      }
+
       return jsonResponse({
         ok: true,
         config: AUTH_MODE !== "none" ? PROJECT_CONFIG : undefined,
         userEmail: session.email || "",
         records,
         links,
+        meta,
         serverTime: new Date().toISOString()
       });
     } catch (err) {
@@ -584,6 +648,8 @@ export async function onRequest(context) {
       const status = normalized.status;
       const pic = typeof body.pic === "string" ? body.pic.trim().slice(0, 80) : "";
       const note = typeof body.note === "string" ? body.note.slice(0, 300) : "";
+      const fields = sanitizeFieldsMap(body.fields);
+      const fieldsJson = JSON.stringify(fields);
       const fallbackBy = session.email || "Team";
       const updatedBy = typeof body.by === "string" && body.by.trim()
         ? body.by.trim().slice(0, 60)
@@ -591,26 +657,64 @@ export async function onRequest(context) {
       const updatedAt = new Date().toISOString();
 
       await env.DB.prepare(
-        `INSERT INTO checklist_tasks (task_key, done, status, pic, note, updated_by, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+        `INSERT INTO checklist_tasks (task_key, done, status, pic, note, fields_json, updated_by, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
          ON CONFLICT(task_key) DO UPDATE SET
            done = excluded.done,
            status = excluded.status,
            pic = excluded.pic,
            note = excluded.note,
+           fields_json = excluded.fields_json,
            updated_by = excluded.updated_by,
            updated_at = excluded.updated_at`
       )
-        .bind(taskKey, done, status, pic, note, updatedBy, updatedAt)
+        .bind(taskKey, done, status, pic, note, fieldsJson, updatedBy, updatedAt)
         .run();
 
       return jsonResponse({
         ok: true,
         taskKey,
-        record: { done: Boolean(done), status, pic, note, by: updatedBy, at: updatedAt }
+        record: { done: Boolean(done), status, pic, note, fields, by: updatedBy, at: updatedAt }
       });
     } catch (err) {
       return jsonResponse({ ok: false, error: "Failed to save task update." }, 500);
+    }
+  }
+
+  if (url.pathname === "/api/meta" && request.method === "PUT") {
+    try {
+      const body = await request.json();
+      const metaKey = typeof body.metaKey === "string" ? body.metaKey.trim() : "";
+      if (metaKey !== "custom_columns" && metaKey !== "custom_items") {
+        return jsonResponse({ ok: false, error: "Unsupported meta key." }, 400);
+      }
+      if (!Array.isArray(body.value)) {
+        return jsonResponse({ ok: false, error: "Meta value must be an array." }, 400);
+      }
+      const valueJson = JSON.stringify(body.value);
+      if (valueJson.length > 100000) {
+        return jsonResponse({ ok: false, error: "Meta payload too large." }, 400);
+      }
+      const fallbackBy = session.email || "Team";
+      const updatedBy = typeof body.by === "string" && body.by.trim()
+        ? body.by.trim().slice(0, 60)
+        : fallbackBy.slice(0, 60);
+      const updatedAt = new Date().toISOString();
+
+      await env.DB.prepare(
+        `INSERT INTO checklist_meta (meta_key, value_json, updated_by, updated_at)
+         VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(meta_key) DO UPDATE SET
+           value_json = excluded.value_json,
+           updated_by = excluded.updated_by,
+           updated_at = excluded.updated_at`
+      )
+        .bind(metaKey, valueJson, updatedBy, updatedAt)
+        .run();
+
+      return jsonResponse({ ok: true, metaKey, value: body.value });
+    } catch (err) {
+      return jsonResponse({ ok: false, error: "Failed to save metadata." }, 500);
     }
   }
 

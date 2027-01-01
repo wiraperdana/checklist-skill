@@ -18,6 +18,7 @@ SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 KANBAN_COL_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 DEFAULT_KANBAN_IDS = ("todo", "in_progress", "blocked", "done")
 VALID_KANBAN_TONES = {"", "slate", "navy", "teal", "amber", "rose", "green"}
+VALID_TABLE_COL_TYPES = {"text", "number", "currency", "percent", "date", "select"}
 
 
 def map_status_to_kanban(raw_status: str) -> str:
@@ -88,6 +89,31 @@ def validate_config(cfg: dict) -> None:
                 )
             valid_kanban_ids.add(col_id)
 
+    table_columns = project.get("tableColumns")
+    if table_columns is not None:
+        if not isinstance(table_columns, list):
+            raise ValueError("project.tableColumns must be a list when provided.")
+        seen_tcols = set()
+        for idx, col in enumerate(table_columns):
+            if not isinstance(col, dict):
+                raise ValueError(f"project.tableColumns[{idx}] must be an object.")
+            col_id = str(col.get("id", "")).strip()
+            if not KANBAN_COL_RE.match(col_id) or col_id in seen_tcols:
+                raise ValueError(
+                    f"project.tableColumns[{idx}].id must be a unique slug (a-z, 0-9, '-', '_')."
+                )
+            if not str(col.get("label", "")).strip():
+                raise ValueError(f"project.tableColumns[{idx}].label is required.")
+            col_type = str(col.get("type", "text")).strip().lower()
+            if col_type not in VALID_TABLE_COL_TYPES:
+                raise ValueError(
+                    f"project.tableColumns[{idx}].type {col_type!r} is not supported."
+                )
+            if col_type == "select" and col.get("options") is not None:
+                if not isinstance(col.get("options"), list):
+                    raise ValueError(f"project.tableColumns[{idx}].options must be a list.")
+            seen_tcols.add(col_id)
+
     owners = cfg.get("owners")
     if not isinstance(owners, list) or not owners:
         raise ValueError("'owners' must be a non-empty list.")
@@ -146,6 +172,8 @@ def validate_config(cfg: dict) -> None:
             raise ValueError(
                 f"items[{idx}].status {item_status!r} is not a valid Kanban column id."
             )
+        if item.get("fields") is not None and not isinstance(item.get("fields"), dict):
+            raise ValueError(f"items[{idx}].fields must be an object when provided.")
 
         assignments = item.get("assignments")
         if not isinstance(assignments, list) or not assignments:
@@ -162,6 +190,8 @@ def validate_config(cfg: dict) -> None:
                 raise ValueError(
                     f"items[{idx}].assignments[{j}].status {step_status!r} is not a valid Kanban column id."
                 )
+            if step.get("fields") is not None and not isinstance(step.get("fields"), dict):
+                raise ValueError(f"items[{idx}].assignments[{j}].fields must be an object when provided.")
         item_ids.add(iid)
 
 

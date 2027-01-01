@@ -12,6 +12,10 @@
     "referenceLinks": [
       { "label": "Launch Brief", "url": "https://example.com/launch-brief" },
       { "label": "Release Folder", "url": "https://example.com/release-folder" }
+    ],
+    "tableColumns": [
+      { "id": "est_hours", "label": "Est. Hours", "type": "number" },
+      { "id": "budget_usd", "label": "Budget (USD)", "type": "currency", "currency": "USD" }
     ]
   },
   "owners": [
@@ -69,8 +73,8 @@
         { "id": "qa", "label": "QA Sign-off Sheet", "url": "https://example.com/qa-sheet" }
       ],
       "assignments": [
-        { "ownerId": "eng", "action": "Run staging migration and rollback drill", "status": "done" },
-        { "ownerId": "ops", "action": "Approve incident response escalation list", "status": "in_progress" }
+        { "ownerId": "eng", "action": "Run staging migration and rollback drill", "status": "done", "fields": { "est_hours": 8, "budget_usd": 1200 } },
+        { "ownerId": "ops", "action": "Approve incident response escalation list", "status": "in_progress", "fields": { "est_hours": 3, "budget_usd": 450 } }
       ]
     },
     {
@@ -87,7 +91,7 @@
       "defaultLink": "https://example.com/privacy-draft",
       "defaultLinkLabel": "Privacy Draft",
       "assignments": [
-        { "ownerId": "ops", "action": "Review and sign updated privacy policy" }
+        { "ownerId": "ops", "action": "Review and sign updated privacy policy", "fields": { "est_hours": 5, "budget_usd": 2500 } }
       ]
     },
     {
@@ -104,8 +108,8 @@
       "defaultLink": "https://example.com/release-notes",
       "defaultLinkLabel": "Release Notes Draft",
       "assignments": [
-        { "ownerId": "mkt", "action": "Finalize release notes and customer email copy" },
-        { "ownerId": "eng", "action": "Verify feature screenshots and API changelog" }
+        { "ownerId": "mkt", "action": "Finalize release notes and customer email copy", "fields": { "est_hours": 4, "budget_usd": 800 } },
+        { "ownerId": "eng", "action": "Verify feature screenshots and API changelog", "fields": { "est_hours": 2, "budget_usd": 0 } }
       ]
     }
   ],

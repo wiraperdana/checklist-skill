@@ -76,7 +76,10 @@ fi
 grep -q '<html lang="id">' "$tmp_dir/id.html"
 grep -q 'Salin untuk WA' "$tmp_dir/id.html"
 grep -q 'Papan Kanban' "$tmp_dir/id.html"
-assert_ok "Indonesian config builds safely with i18n, Kanban labels, and </script> escaping"
+grep -q 'Tabel / Grid' "$tmp_dir/id.html"
+grep -q 'Layar Penuh' "$tmp_dir/id.html"
+grep -q 'toggle-fullscreen' "$tmp_dir/id.html"
+assert_ok "Indonesian config builds safely with i18n, Kanban, Table/Grid full-screen labels, and </script> escaping"
 
 # 4. Generated inline JS passes node --check
 python3 - "$tmp_dir/id.html" "$tmp_dir/extracted.js" <<'PY'
@@ -100,9 +103,14 @@ bash -n "$tmp_dir/cf/deploy.sh"
 grep -q 'const USE_CLOUD_API = true;' "$tmp_dir/cf/public/index.html"
 grep -q 'const AUTH_MODE = "none";' "$tmp_dir/cf/public/index.html"
 grep -q 'id="tabKanban"' "$tmp_dir/cf/public/index.html"
+grep -q 'id="tabTable"' "$tmp_dir/cf/public/index.html"
 grep -q 'status TEXT NOT NULL DEFAULT' "$tmp_dir/cf/schema.sql"
+grep -q 'fields_json TEXT NOT NULL DEFAULT' "$tmp_dir/cf/schema.sql"
+grep -q 'checklist_meta' "$tmp_dir/cf/schema.sql"
 grep -q 'checklist_sessions' "$tmp_dir/cf/schema.sql"
 grep -q 'ALTER TABLE checklist_tasks ADD COLUMN status' "$tmp_dir/cf/functions/api/[[path]].js"
+grep -q 'ALTER TABLE checklist_tasks ADD COLUMN fields_json' "$tmp_dir/cf/functions/api/[[path]].js"
+grep -q '"/api/meta"' "$tmp_dir/cf/functions/api/[[path]].js"
 grep -q 'database_name = "launch-db"' "$tmp_dir/cf/wrangler.toml"
 grep -q 'database_id = "test-id-123"' "$tmp_dir/cf/wrangler.toml"
 assert_ok "Cloudflare mode generates complete Pages + D1 scaffold with Kanban status, OTP tables, and deploy.sh"
@@ -379,17 +387,40 @@ function makeTotp(secret) {
       throw new Error(`Unexpected userEmail: ${stateJson.userEmail}`);
     }
 
-    // Update task status (Kanban) and verify persistence
+    // Update task status (Kanban) + custom numeric fields and verify persistence
     const putTask = await fetch(`${baseUrl}/api/task`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", Cookie: cookiePair },
-      body: JSON.stringify({ taskKey: "R2__ops__0", status: "in_progress", done: false, note: "Reviewing clause 4" })
+      body: JSON.stringify({
+        taskKey: "R2__ops__0",
+        status: "in_progress",
+        done: false,
+        note: "Reviewing clause 4",
+        fields: { est_hours: 12, budget_usd: 3000 }
+      })
     });
     if (putTask.status !== 200) throw new Error(`Expected 200 on PUT /api/task, got ${putTask.status}`);
+
+    // Save custom column + custom row via /api/meta
+    const putColMeta = await fetch(`${baseUrl}/api/meta`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Cookie: cookiePair },
+      body: JSON.stringify({
+        metaKey: "custom_columns",
+        value: [{ id: "risk_score", label: "Risk Score", type: "number" }]
+      })
+    });
+    if (putColMeta.status !== 200) throw new Error(`Expected 200 on PUT /api/meta, got ${putColMeta.status}`);
 
     const afterPut = await (await fetch(`${baseUrl}/api/state`, { headers: { Cookie: cookiePair } })).json();
     if (afterPut.records["R2__ops__0"]?.status !== "in_progress") {
       throw new Error("Kanban status update did not persist");
+    }
+    if (afterPut.records["R2__ops__0"]?.fields?.budget_usd !== 3000) {
+      throw new Error("Custom numeric field update did not persist");
+    }
+    if (!Array.isArray(afterPut.meta?.custom_columns) || afterPut.meta.custom_columns[0]?.id !== "risk_score") {
+      throw new Error("Custom column meta did not persist");
     }
 
     // Logout revokes session cookie
@@ -418,14 +449,83 @@ function makeTotp(secret) {
 NODE
 assert_ok "Live Node.js private server passes end-to-end OTP, TOTP, HttpOnly session, Kanban persistence, and logout checks"
 
-# 18. SKILL.md documents Kanban board, private OTP/TOTP, Node hosting, and adaptive humanizer pass
+# 18. Reject invalid tableColumns type in config validator
+cat > "$tmp_dir/bad-tcol.json" <<'JSON'
+{
+  "project": {
+    "slug": "bad-tcol",
+    "title": "Bad Table Col",
+    "tableColumns": [{ "id": "cost", "label": "Cost", "type": "invalid_type" }]
+  },
+  "owners": [{ "id": "a", "name": "A" }],
+  "categories": [{ "id": "c", "title": "C" }],
+  "items": [{ "id": "I1", "category": "c", "title": "Task", "assignments": [{ "ownerId": "a", "action": "Do" }] }]
+}
+JSON
+if python3 "$builder" --config "$tmp_dir/bad-tcol.json" --check 2>/dev/null; then
+  echo "FAIL: expected validation failure for invalid tableColumns type" >&2
+  exit 1
+fi
+assert_ok "Validator rejects unsupported project.tableColumns type"
+
+# 19. Unit check on Table/Grid computeAggregate math (sum, avg, median, min, max, range, mode, pct_checked, overdue)
+node - "$tmp_dir/sample.html" <<'NODE'
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync(process.argv[2], "utf-8");
+const m = html.match(/function formatNumericValue[\s\S]*?function isColumnFilterActive/);
+if (!m) throw new Error("Could not extract aggregate functions from generated HTML");
+const snippet = m[0].replace(/function isColumnFilterActive$/, "");
+
+const sandbox = {
+  T: { complete: "Complete", filterOpen: "Pending" },
+  getCellValue: (row, col) => row[col.id],
+  formatCellDisplay: (v) => String(v || "")
+};
+vm.runInNewContext(
+  `${snippet}\nthis.computeAggregate = computeAggregate;`,
+  sandbox
+);
+const agg = sandbox.computeAggregate;
+
+const numCol = { id: "hours", type: "number" };
+const rows = [
+  { hours: 2, done: true, status: "Done", due: "2020-01-01", rec: { done: true } },
+  { hours: 10, done: false, status: "Blocked", due: "2020-01-02", rec: { done: false } },
+  { hours: 4, done: false, status: "Blocked", due: "2029-12-31", rec: { done: false } },
+  { hours: 100, done: true, status: "Done", due: "", rec: { done: true } }
+];
+if (agg(rows, numCol, "sum") !== "116") throw new Error("Bad sum: " + agg(rows, numCol, "sum"));
+if (agg(rows, numCol, "avg") !== "29") throw new Error("Bad avg: " + agg(rows, numCol, "avg"));
+if (agg(rows, numCol, "median") !== "7") throw new Error("Bad even median: " + agg(rows, numCol, "median"));
+if (agg(rows.slice(0, 3), numCol, "median") !== "4") throw new Error("Bad odd median");
+if (agg(rows, numCol, "min") !== "2") throw new Error("Bad min");
+if (agg(rows, numCol, "max") !== "100") throw new Error("Bad max");
+if (agg(rows, numCol, "range") !== "98") throw new Error("Bad range");
+
+const boolCol = { id: "done", type: "boolean" };
+if (agg(rows, boolCol, "pct_checked") !== "50%") throw new Error("Bad pct_checked");
+
+const selCol = { id: "status", type: "select" };
+if (agg(rows, selCol, "unique") !== "2") throw new Error("Bad unique");
+if (!agg(rows, selCol, "mode").includes("(2)")) throw new Error("Bad mode: " + agg(rows, selCol, "mode"));
+
+const dateCol = { id: "due", type: "date" };
+if (agg(rows, dateCol, "overdue") !== "1") throw new Error("Bad overdue: " + agg(rows, dateCol, "overdue"));
+if (agg(rows, dateCol, "earliest") !== "2020-01-01") throw new Error("Bad earliest");
+if (agg(rows, dateCol, "latest") !== "2029-12-31") throw new Error("Bad latest");
+NODE
+assert_ok "Table/Grid computeAggregate passes unit tests for sum, avg, median, min, max, range, mode, pct_checked, and overdue"
+
+# 20. SKILL.md documents Table/Grid, Kanban board, private OTP/TOTP, Node hosting, and adaptive humanizer pass
 grep -q 'Kanban Board' "$repo_dir/skills/checklist/SKILL.md"
+grep -q 'Table / Grid' "$repo_dir/skills/checklist/SKILL.md"
 grep -q '/humanizer' "$repo_dir/skills/checklist/SKILL.md"
 grep -q -- '--private' "$repo_dir/skills/checklist/SKILL.md"
 grep -q -- '--mode node' "$repo_dir/skills/checklist/SKILL.md"
-assert_ok "SKILL.md documents Kanban board, private OTP/TOTP, Node hosting, and /humanizer pass"
+assert_ok "SKILL.md documents Table/Grid, Kanban board, private OTP/TOTP, Node hosting, and /humanizer pass"
 
-# 19. Public hygiene check (no hardcoded personal workspace paths or private project strings)
+# 21. Public hygiene check (no hardcoded personal workspace paths or private project strings)
 if grep -rnE 'WiraOS|/Users/|IURC|Kemdiktisaintek' "$repo_dir/skills" "$repo_dir/examples" "$repo_dir/README.md" "$repo_dir/install.sh"; then
   echo "FAIL: private workspace strings leaked into public skill files" >&2
   exit 1

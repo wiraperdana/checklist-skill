@@ -1,14 +1,15 @@
 ---
 name: checklist
-description: Build and deploy a lightweight, interactive mini project-management web checklist (owners/PIC, phases, Kanban board, multi-link document tracker, tag filters, Gantt timeline, bilingual EN/ID UI, chat-ready summaries, and optional private OTP/TOTP login) as a standalone offline HTML file, a collaborative Cloudflare Pages + D1 app, or a self-hosted Node.js + Docker app. Use when the user invokes /checklist or asks to turn a project plan, proposal, STATUS.md, or Markdown task list into a trackable web checklist or publish a shared team board.
+description: Build and deploy a lightweight, interactive mini project-management web checklist (owners/PIC, phases, Kanban board, Excel-like editable Table/Grid with per-column filter/sort/aggregates, multi-link document tracker, tag filters, Gantt timeline, bilingual EN/ID UI, chat-ready summaries, and optional private OTP/TOTP login) as a standalone offline HTML file, a collaborative Cloudflare Pages + D1 app, or a self-hosted Node.js + Docker app. Use when the user invokes /checklist or asks to turn a project plan, proposal, STATUS.md, or Markdown task list into a trackable web checklist or publish a shared team board.
 ---
 
 # Checklist (`/checklist`)
 
 Turn any project brief, proposal, task list, `STATUS.md`, or meeting notes into a clean, interactive mini project-management web app. Every build includes:
 
-- **Four workspace views** with live counters: **By Owner / PIC**, **By Phase / Category**, **Kanban Board**, and **Timeline & Gantt**
-- **Interactive Kanban board** with four default columns (`To Do`, `In Progress`, `Blocked`, `Done`, or custom `project.kanbanColumns`), `drag-and-drop` plus one-click column selectors, Deliverable vs. Action Item grouping, and two-way sync with task checkboxes and backend storage
+- **Five workspace views** with live counters: **By Owner / PIC**, **By Phase / Category**, **Kanban Board**, **Table / Grid**, and **Timeline & Gantt**
+- **Excel-like editable Table / Grid view:** Every cell is inline-editable with spreadsheet keyboard navigation (`Enter`, `Shift+Enter`, `Tab`, `Esc`), per-column sort and filter popovers (multi-select, text contains, empty/filled, numeric min/max), sticky aggregate footer per column (`Sum`, `Average`, `Median`, `Min`, `Max`, `Range`, `Mode`, `Unique`, `Overdue`, `Checked`, `% Checked`, `Filled`, `Empty`), typed custom columns (`project.tableColumns` plus `+ Add Column`), `+ Add Row`, bulk edit for selected rows, show/hide columns, compact density toggle, full-screen table mode (`Esc` to exit), and CSV export / TSV copy for Excel or Google Sheets
+- **Interactive Kanban board** with four default columns (`To Do`, `In Progress`, `Blocked`, `Done`, or custom `project.kanbanColumns`), `drag-and-drop` plus one-click column selectors, Deliverable vs. Action Item grouping, and two-way sync with task checkboxes, Table cells, and backend storage
 - **Optional private access with OTP login and session cookies (`--private` / `--auth otp|email-otp|totp`):** Keeps project data off the static HTML file (`functions/api/_config.js` on Cloudflare or `config/project-config.json` on Node) and unlocks the board only after Email OTP (Resend or custom webhook) or RFC 6238 Authenticator TOTP sets an `HttpOnly` session cookie
 - **Sticky scroll-spy outline**, quick jump pills, and **Back to top** navigation
 - **Filter chips** (All, Pending, Completed, Urgent, plus any custom `tags` on items) and live search across all views including Kanban

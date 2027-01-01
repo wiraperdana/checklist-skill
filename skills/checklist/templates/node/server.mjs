@@ -32,6 +32,7 @@ function loadStore() {
       return {
         records: parsed.records || {},
         links: parsed.links || {},
+        meta: parsed.meta || {},
         otpCodes: parsed.otpCodes || {},
         sessions: parsed.sessions || {}
       };
@@ -39,7 +40,7 @@ function loadStore() {
   } catch (err) {
     console.error("Failed to read state file, starting fresh:", err.message);
   }
-  return { records: {}, links: {}, otpCodes: {}, sessions: {} };
+  return { records: {}, links: {}, meta: {}, otpCodes: {}, sessions: {} };
 }
 
 const store = loadStore();
@@ -83,6 +84,32 @@ function normalizeTaskStatus(rawStatus, done) {
     return { done: true, status: validStatus || "done" };
   }
   return { done: false, status: validStatus };
+}
+
+function sanitizeFieldsMap(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw)) {
+    if (count >= 40) break;
+    const key = String(k || "").trim().slice(0, 48);
+    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(key)) continue;
+    if (v === null || v === undefined) continue;
+    if (typeof v === "number" && Number.isFinite(v)) {
+      out[key] = v;
+      count++;
+    } else if (typeof v === "boolean") {
+      out[key] = v;
+      count++;
+    } else if (Array.isArray(v)) {
+      out[key] = v.slice(0, 20).map(x => String(x || "").trim().slice(0, 60)).filter(Boolean);
+      count++;
+    } else if (typeof v === "string") {
+      out[key] = v.slice(0, 400);
+      count++;
+    }
+  }
+  return out;
 }
 
 function getCookieName() {
@@ -480,6 +507,7 @@ const server = http.createServer(async (req, res) => {
     }
     store.records = {};
     store.links = {};
+    store.meta = {};
     persistStore();
     return sendJson(res, 200, { ok: true, message: "Checklist state reset." });
   }
@@ -496,6 +524,7 @@ const server = http.createServer(async (req, res) => {
       userEmail: session.email || "",
       records: store.records,
       links: store.links,
+      meta: store.meta || {},
       serverTime: new Date().toISOString()
     });
   }
@@ -510,17 +539,41 @@ const server = http.createServer(async (req, res) => {
       const normalized = normalizeTaskStatus(body.status, Boolean(body.done));
       const pic = typeof body.pic === "string" ? body.pic.trim().slice(0, 80) : "";
       const note = typeof body.note === "string" ? body.note.slice(0, 300) : "";
+      const fields = sanitizeFieldsMap(body.fields);
       const fallbackBy = session.email || "Team";
       const by = typeof body.by === "string" && body.by.trim()
         ? body.by.trim().slice(0, 60)
         : fallbackBy.slice(0, 60);
       const at = new Date().toISOString();
-      const record = { done: normalized.done, status: normalized.status, pic, note, by, at };
+      const record = { done: normalized.done, status: normalized.status, pic, note, fields, by, at };
       store.records[taskKey] = record;
       persistStore();
       return sendJson(res, 200, { ok: true, taskKey, record });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: "Failed to save task update." });
+    }
+  }
+
+  if (url.pathname === "/api/meta" && req.method === "PUT") {
+    try {
+      const body = await readJsonBody(req);
+      const metaKey = typeof body.metaKey === "string" ? body.metaKey.trim() : "";
+      if (metaKey !== "custom_columns" && metaKey !== "custom_items") {
+        return sendJson(res, 400, { ok: false, error: "Unsupported meta key." });
+      }
+      if (!Array.isArray(body.value)) {
+        return sendJson(res, 400, { ok: false, error: "Meta value must be an array." });
+      }
+      const serialized = JSON.stringify(body.value);
+      if (serialized.length > 100000) {
+        return sendJson(res, 400, { ok: false, error: "Meta payload too large." });
+      }
+      store.meta = store.meta || {};
+      store.meta[metaKey] = body.value;
+      persistStore();
+      return sendJson(res, 200, { ok: true, metaKey, value: body.value });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: "Failed to save metadata." });
     }
   }
 

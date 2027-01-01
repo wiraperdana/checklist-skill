@@ -6,10 +6,10 @@ The builder script (`scripts/build_checklist.py`) validates `project-config.json
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `project` | object | Yes | Metadata: `slug` (kebab-case), `title`, optional `kicker`, `subtitle`, `lang` (`"en"` or `"id"`), `uiLabels` (partial label overrides), `kanbanColumns[]` (`{id, label, tone, isDone}`), `deadlineIso` or `deadlines[]` (`{label, iso}`), `referenceLinks[]` (`{label, url}`) |
+| `project` | object | Yes | Metadata: `slug` (kebab-case), `title`, optional `kicker`, `subtitle`, `lang` (`"en"` or `"id"`), `uiLabels` (partial label overrides), `kanbanColumns[]` (`{id, label, tone, isDone}`), `tableColumns[]` (`{id, label, type, currency?, options?}`), `deadlineIso` or `deadlines[]` (`{label, iso}`), `referenceLinks[]` (`{label, url}`) |
 | `owners` | array | Yes | Stakeholders or PIC groups: `id`, `name`, optional `shortName`, `priority` (`P1`/`P2`/`P3`), `priorityLabel`, `summary` |
 | `categories` | array | Yes | Phases or checklist sections: `id`, `title`, optional `desc` |
-| `items` | array | Yes | Deliverable cards: `id`, `code`, `category`, `title`, `assignments[]` (`{ownerId, action, status?}`), optional `status` (`"todo"` / `"in_progress"` / `"blocked"` / `"done"` or custom column id), `urgency` (`"urgent"` or `"soon"`), `deadline`, `format`, `tags[]`, `notes`, `defaultLink` + `defaultLinkLabel`, or multi-slot `links[]` (`{id, label, url}`) |
+| `items` | array | Yes | Deliverable cards: `id`, `code`, `category`, `title`, `assignments[]` (`{ownerId, action, status?, fields?}`), optional `status` (`"todo"` / `"in_progress"` / `"blocked"` / `"done"` or custom column id), `fields` (custom column key-value map), `urgency` (`"urgent"` or `"soon"`), `deadline`, `format`, `tags[]`, `notes`, `defaultLink` + `defaultLinkLabel`, or multi-slot `links[]` (`{id, label, url}`) |
 | `timelines` | array | No | One or more Gantt schedule tables: `title`, optional `subtitle`, `rows[]` (`label`, `owner`, `window`, `startPct`, `widthPct`, `tag`, `tone` in `""`/`"navy"`/`"amber"`/`"urgent"`) |
 
 ## Validation rules
@@ -17,6 +17,8 @@ The builder script (`scripts/build_checklist.py`) validates `project-config.json
 - `project.slug` must match `^[a-z0-9][a-z0-9-]{1,62}$`.
 - Every `owners[].id`, `categories[].id`, `items[].id`, and `items[].links[].id` (within an item) must be non-empty and unique.
 - If `project.kanbanColumns` is set, every `id` must be unique and match `^[a-z0-9][a-z0-9_-]{0,31}$`, `label` must be non-empty, and `tone` (optional) must be one of `""`, `"slate"`, `"navy"`, `"teal"`, `"amber"`, `"rose"`, `"green"`.
+- If `project.tableColumns` is set, every `id` must be unique and match `^[a-z0-9][a-z0-9_-]{0,31}$`, `label` must be non-empty, and `type` must be one of `"text"`, `"number"`, `"currency"`, `"percent"`, `"date"`, or `"select"`.
+- Every optional `items[].fields` and `items[].assignments[].fields` must be a JSON object.
 - Every optional `items[].status` and `items[].assignments[].status` must match a valid Kanban column id (`todo`, `in_progress`, `blocked`, `done` by default, or the ids defined in `project.kanbanColumns`).
 - Every `items[].category` must exist in `categories[].id`.
 - Every `items[].assignments[].ownerId` must exist in `owners[].id`.

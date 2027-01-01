@@ -380,9 +380,116 @@
       text-align: center; font-size: 12px; color: var(--text-muted);
     }
 
+    .grid-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px; padding: 10px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .grid-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .grid-count-info { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .grid-bulk-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin-bottom: 10px; padding: 9px 14px;
+      background: var(--navy-soft); border: 1px solid #bfd4ed; border-radius: var(--radius);
+      font-size: 12.5px; color: var(--navy); font-weight: 600;
+    }
+    .grid-scroll {
+      overflow: auto; max-height: 70vh; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    }
+    .grid-shell.fullscreen {
+      position: fixed; inset: 0; z-index: 55; background: var(--bg);
+      padding: 14px 16px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .grid-shell.fullscreen .grid-scroll {
+      flex: 1; max-height: none;
+    }
+    .grid-fs-title {
+      font-size: 14px; font-weight: 700; color: var(--navy); margin-right: 6px;
+    }
+    .excel-table {
+      width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px;
+    }
+    .excel-table th, .excel-table td {
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 6px 8px; vertical-align: middle; background: var(--surface);
+    }
+    .excel-table.compact th, .excel-table.compact td { padding: 3px 6px; font-size: 12px; }
+    .excel-table thead th {
+      position: sticky; top: 0; z-index: 6; background: var(--surface-subtle);
+      color: var(--navy); font-weight: 700; border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap; user-select: none;
+    }
+    .excel-table tfoot td {
+      position: sticky; bottom: 0; z-index: 6; background: #eef3f9;
+      color: var(--navy); font-weight: 700; border-top: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .excel-table .col-sticky-0 { position: sticky; left: 0; z-index: 4; width: 34px; min-width: 34px; text-align: center; }
+    .excel-table .col-sticky-1 { position: sticky; left: 34px; z-index: 4; min-width: 78px; }
+    .excel-table thead .col-sticky-0, .excel-table thead .col-sticky-1,
+    .excel-table tfoot .col-sticky-0, .excel-table tfoot .col-sticky-1 { z-index: 9; }
+    .excel-table tbody tr.row-done td { background: #f4fcf7; }
+    .excel-table tbody tr.row-blocked td { background: #fff6f7; }
+    .excel-table tbody tr.row-selected td { background: #e8f2ff; }
+    .excel-table tbody tr:hover td { filter: brightness(0.985); }
+
+    .th-inner { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .th-sort-btn {
+      background: transparent; border: 0; padding: 0; font: inherit; color: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .th-sort-btn:hover { color: var(--teal); }
+    .th-filter-btn {
+      background: transparent; border: 1px solid transparent; border-radius: 5px;
+      padding: 1px 5px; font-size: 11px; color: var(--text-muted); cursor: pointer;
+    }
+    .th-filter-btn:hover { background: rgba(20, 54, 93, 0.08); color: var(--navy); }
+    .th-filter-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+
+    .grid-input, .grid-select {
+      width: 100%; border: 1px solid transparent; background: transparent; color: var(--text);
+      border-radius: 5px; padding: 3px 5px; font-size: inherit; font-family: inherit;
+      min-width: 70px;
+    }
+    .grid-input.col-wide { min-width: 170px; }
+    .grid-input.col-mid { min-width: 115px; }
+    .grid-input.col-num { text-align: right; min-width: 85px; font-variant-numeric: tabular-nums; }
+    .grid-input:hover, .grid-select:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.75); }
+    .grid-input:focus, .grid-select:focus {
+      outline: none; border-color: var(--navy); background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(20, 54, 93, 0.14);
+    }
+    .grid-cell-missing { background: #fffbeb !important; }
+
+    .agg-cell { display: flex; flex-direction: column; gap: 2px; }
+    .agg-val { font-size: 12px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .agg-val.num { text-align: right; }
+    .agg-select {
+      border: 1px solid #c6d5e8; border-radius: 4px; background: #ffffff; color: var(--text-secondary);
+      font-size: 10.5px; padding: 1px 4px; cursor: pointer; width: 100%;
+    }
+
+    .table-popover {
+      position: fixed; z-index: 70; min-width: 230px; max-width: 290px;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 12px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18); display: none;
+    }
+    .table-popover.open { display: block; }
+    .table-popover h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--navy); }
+    .popover-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin: 8px 0; }
+    .popover-opt { display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
+    .popover-actions { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    .field select {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px;
+      font-size: 13px; background: var(--surface); color: var(--text);
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      display: none; align-items: center; justify-content: center; z-index: 65; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -402,7 +509,7 @@
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #ffffff;
       padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 60;
+      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 80;
     }
     .toast.show { opacity: 1; }
 
@@ -412,9 +519,10 @@
       .subtask-row { grid-template-columns: auto 1fr; }
     }
     @media print {
-      .hero-actions, .toolbar, .quick-nav, .sidebar, .btn, .toast, .modal-backdrop, .kanban-toolbar, .kanban-card-foot { display: none !important; }
+      .hero-actions, .toolbar, .quick-nav, .sidebar, .btn, .toast, .modal-backdrop, .kanban-toolbar, .kanban-card-foot, .grid-toolbar, .grid-bulk-bar, .table-popover { display: none !important; }
       .layout { grid-template-columns: 1fr; }
       .kanban-board { grid-template-columns: repeat(2, 1fr); }
+      .grid-scroll { max-height: none; overflow: visible; }
       .app { padding: 0; }
     }
   </style>
@@ -514,6 +622,7 @@
           <button class="tab-btn active" id="tabOwner" type="button"><span id="tabOwnerText"></span> <span class="tab-pill" id="pillOwner">0/0</span></button>
           <button class="tab-btn" id="tabCategory" type="button"><span id="tabCategoryText"></span> <span class="tab-pill" id="pillCategory">0/0</span></button>
           <button class="tab-btn" id="tabKanban" type="button"><span id="tabKanbanText"></span> <span class="tab-pill" id="pillKanban">0</span></button>
+          <button class="tab-btn" id="tabTable" type="button"><span id="tabTableText"></span> <span class="tab-pill" id="pillTable">0</span></button>
           <button class="tab-btn" id="tabGantt" type="button"><span id="tabGanttText"></span> <span class="tab-pill" id="pillGantt">0</span></button>
         </div>
         <div class="filters">
@@ -569,6 +678,90 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="addRowModal">
+    <div class="modal">
+      <h3 id="addRowModalTitle"></h3>
+      <form id="addRowForm">
+        <div class="field">
+          <label for="newRowCode" id="newRowCodeLabel"></label>
+          <input id="newRowCode" type="text" maxlength="24" required />
+        </div>
+        <div class="field">
+          <label for="newRowTitle" id="newRowTitleLabel"></label>
+          <input id="newRowTitle" type="text" maxlength="160" required />
+        </div>
+        <div class="field">
+          <label for="newRowAction" id="newRowActionLabel"></label>
+          <input id="newRowAction" type="text" maxlength="200" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label for="newRowOwner" id="newRowOwnerLabel"></label>
+            <select id="newRowOwner"></select>
+          </div>
+          <div class="field">
+            <label for="newRowCategory" id="newRowCategoryLabel"></label>
+            <select id="newRowCategory"></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div class="field">
+            <label for="newRowStatus" id="newRowStatusLabel"></label>
+            <select id="newRowStatus"></select>
+          </div>
+          <div class="field">
+            <label for="newRowUrgency" id="newRowUrgencyLabel"></label>
+            <select id="newRowUrgency"></select>
+          </div>
+          <div class="field">
+            <label for="newRowDeadline" id="newRowDeadlineLabel"></label>
+            <input id="newRowDeadline" type="text" maxlength="40" placeholder="YYYY-MM-DD" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="btnCancelAddRow" type="button"></button>
+          <button class="btn btn-primary" id="btnSubmitAddRow" type="submit"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addColModal">
+    <div class="modal">
+      <h3 id="addColModalTitle"></h3>
+      <form id="addColForm">
+        <div class="field">
+          <label for="newColLabel" id="newColLabelText"></label>
+          <input id="newColLabel" type="text" maxlength="48" required />
+        </div>
+        <div class="field">
+          <label for="newColType" id="newColTypeText"></label>
+          <select id="newColType">
+            <option value="number">Number</option>
+            <option value="currency">Currency</option>
+            <option value="percent">Percent (%)</option>
+            <option value="text">Text</option>
+            <option value="date">Date</option>
+            <option value="select">Dropdown (Select)</option>
+          </select>
+        </div>
+        <div class="field" id="newColCurrencyWrap" style="display:none;">
+          <label for="newColCurrency" id="newColCurrencyText"></label>
+          <input id="newColCurrency" type="text" maxlength="8" value="IDR" />
+        </div>
+        <div class="field" id="newColOptionsWrap" style="display:none;">
+          <label for="newColOptions" id="newColOptionsText"></label>
+          <input id="newColOptions" type="text" maxlength="240" placeholder="Low, Medium, High" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="btnCancelAddCol" type="button"></button>
+          <button class="btn btn-primary" id="btnSubmitAddCol" type="submit"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-popover" id="tablePopover"></div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -591,7 +784,82 @@
         tabOwner: "By Owner / PIC",
         tabCategory: "By Phase / Category",
         tabKanban: "Kanban Board",
+        tabTable: "Table / Grid",
         tabGantt: "Timeline & Gantt",
+        tableAddRow: "+ Add Row",
+        tableAddCol: "+ Add Column",
+        tableColumnsBtn: "Columns",
+        tableCompact: "Compact",
+        tableComfortable: "Comfortable",
+        tableFullScreen: "Full Screen",
+        tableExitFullScreen: "Exit Full Screen",
+        tableClearFilters: "Clear Column Filters",
+        tableExportCsv: "Export CSV",
+        tableCopyTsv: "Copy TSV (Excel)",
+        tableShowingPrefix: "Showing",
+        tableShowingOf: "of",
+        tableShowingRows: "rows",
+        tableBulkSelected: "selected",
+        tableBulkStatus: "Set status...",
+        tableBulkPriority: "Set priority...",
+        tableBulkPicPlaceholder: "Set PIC & Enter",
+        tableBulkClear: "Clear",
+        tableColDone: "Done",
+        tableColCode: "Code",
+        tableColTitle: "Deliverable",
+        tableColAction: "Action Item",
+        tableColStatus: "Status",
+        tableColOwner: "Owner",
+        tableColCategory: "Phase",
+        tableColUrgency: "Priority",
+        tableColDeadline: "Deadline",
+        tableColPic: "PIC",
+        tableColTags: "Tags",
+        tableColNote: "Note / Blocker",
+        tablePriorityNormal: "Normal",
+        tableAggSum: "Sum",
+        tableAggAvg: "Average",
+        tableAggMedian: "Median",
+        tableAggMin: "Min",
+        tableAggMax: "Max",
+        tableAggRange: "Range",
+        tableAggCount: "Count",
+        tableAggFilled: "Filled",
+        tableAggEmpty: "Empty",
+        tableAggPctFilled: "% Filled",
+        tableAggUnique: "Unique",
+        tableAggMode: "Top / Mode",
+        tableAggChecked: "Checked",
+        tableAggUnchecked: "Unchecked",
+        tableAggPctChecked: "% Checked",
+        tableAggEarliest: "Earliest",
+        tableAggLatest: "Latest",
+        tableAggOverdue: "Overdue",
+        tableAggNone: "None",
+        tableFilterTitle: "Filter:",
+        tableFilterContains: "Contains text...",
+        tableFilterMin: "Min",
+        tableFilterMax: "Max",
+        tableFilterAll: "All",
+        tableFilterClear: "Reset",
+        tableFilterApply: "Apply",
+        tableFilterEmptyOnly: "Empty only",
+        tableFilterFilledOnly: "Filled only",
+        tableBlankVal: "(Blank)",
+        tableAddRowTitle: "Add New Task Row",
+        tableAddRowAction: "Action Item (defaults to deliverable)",
+        tableAddRowSubmit: "Add Task",
+        tableAddColTitle: "Add Custom Column",
+        tableAddColName: "Column Name",
+        tableAddColType: "Data Type",
+        tableAddColCurrency: "Currency Code (e.g. IDR, USD)",
+        tableAddColOptions: "Dropdown Options (comma-separated)",
+        tableAddColSubmit: "Add Column",
+        toastCsvExported: "Table exported as CSV",
+        toastTsvCopied: "Table copied as TSV for Excel / Sheets",
+        toastRowAdded: "New task row added",
+        toastColAdded: "Custom column added",
+        toastBulkUpdated: "Selected rows updated",
         kanbanGroupItems: "By Deliverable",
         kanbanGroupTasks: "By Action Item",
         kanbanColTodo: "To Do",
@@ -701,7 +969,82 @@
         tabOwner: "Per PIC / Penanggung Jawab",
         tabCategory: "Per Fase / Kategori",
         tabKanban: "Papan Kanban",
+        tabTable: "Tabel / Grid",
         tabGantt: "Jadwal & Gantt",
+        tableAddRow: "+ Tambah Baris",
+        tableAddCol: "+ Tambah Kolom",
+        tableColumnsBtn: "Kolom",
+        tableCompact: "Padat",
+        tableComfortable: "Lega",
+        tableFullScreen: "Layar Penuh",
+        tableExitFullScreen: "Keluar Layar Penuh",
+        tableClearFilters: "Reset Filter Kolom",
+        tableExportCsv: "Ekspor CSV",
+        tableCopyTsv: "Salin TSV (Excel)",
+        tableShowingPrefix: "Menampilkan",
+        tableShowingOf: "dari",
+        tableShowingRows: "baris",
+        tableBulkSelected: "dipilih",
+        tableBulkStatus: "Ubah status...",
+        tableBulkPriority: "Ubah prioritas...",
+        tableBulkPicPlaceholder: "Isi PIC lalu Enter",
+        tableBulkClear: "Batal pilih",
+        tableColDone: "Selesai",
+        tableColCode: "Kode",
+        tableColTitle: "Deliverable",
+        tableColAction: "Butir Aksi",
+        tableColStatus: "Status",
+        tableColOwner: "Tim / Owner",
+        tableColCategory: "Fase",
+        tableColUrgency: "Prioritas",
+        tableColDeadline: "Tenggat",
+        tableColPic: "PIC",
+        tableColTags: "Tag",
+        tableColNote: "Catatan / Kendala",
+        tablePriorityNormal: "Normal",
+        tableAggSum: "Jumlah (Sum)",
+        tableAggAvg: "Rata-rata (Avg)",
+        tableAggMedian: "Nilai Tengah (Median)",
+        tableAggMin: "Minimum",
+        tableAggMax: "Maksimum",
+        tableAggRange: "Rentang (Max-Min)",
+        tableAggCount: "Total Baris",
+        tableAggFilled: "Terisi",
+        tableAggEmpty: "Kosong",
+        tableAggPctFilled: "% Terisi",
+        tableAggUnique: "Nilai Unik",
+        tableAggMode: "Terbanyak (Mode)",
+        tableAggChecked: "Selesai",
+        tableAggUnchecked: "Belum",
+        tableAggPctChecked: "% Selesai",
+        tableAggEarliest: "Terawal",
+        tableAggLatest: "Terakhir",
+        tableAggOverdue: "Lewat Tenggat",
+        tableAggNone: "Sembunyikan",
+        tableFilterTitle: "Filter:",
+        tableFilterContains: "Cari teks...",
+        tableFilterMin: "Min",
+        tableFilterMax: "Maks",
+        tableFilterAll: "Semua",
+        tableFilterClear: "Reset",
+        tableFilterApply: "Terapkan",
+        tableFilterEmptyOnly: "Hanya kosong",
+        tableFilterFilledOnly: "Hanya terisi",
+        tableBlankVal: "(Kosong)",
+        tableAddRowTitle: "Tambah Baris Tugas Baru",
+        tableAddRowAction: "Butir Aksi (bawaan sama dengan deliverable)",
+        tableAddRowSubmit: "Tambah Tugas",
+        tableAddColTitle: "Tambah Kolom Kustom",
+        tableAddColName: "Nama Kolom",
+        tableAddColType: "Tipe Data",
+        tableAddColCurrency: "Kode Mata Uang (mis. IDR, USD)",
+        tableAddColOptions: "Pilihan Dropdown (pisahkan koma)",
+        tableAddColSubmit: "Tambah Kolom",
+        toastCsvExported: "Tabel diekspor ke CSV",
+        toastTsvCopied: "Tabel disalin (TSV) untuk Excel / Sheets",
+        toastRowAdded: "Baris tugas baru ditambahkan",
+        toastColAdded: "Kolom kustom ditambahkan",
+        toastBulkUpdated: "Baris terpilih diperbarui",
         kanbanGroupItems: "Per Deliverable",
         kanbanGroupTasks: "Per Subtask",
         kanbanColTodo: "Belum Dikerjakan",
@@ -812,14 +1155,30 @@
       filter: "all",
       records: {},
       links: {},
+      meta: { custom_columns: [], custom_items: [] },
       editingSlot: null,
       dragging: null,
       authEmail: "",
       authMethods: { emailOtp: false, totp: false },
       authActiveMethod: "email",
       pendingOtpEmail: "",
-      syncTimer: null
+      syncTimer: null,
+      tableSort: { colId: null, dir: "asc" },
+      tableFilters: {},
+      tableAggs: {},
+      tableHiddenCols: {},
+      tableCompact: false,
+      tableFullscreen: false,
+      tableSelected: new Set(),
+      openPopover: null,
+      pendingGridFocus: null
     };
+
+    function getEffectiveItems() {
+      const base = Array.isArray(CONFIG.items) ? CONFIG.items : [];
+      const custom = Array.isArray(state.meta && state.meta.custom_items) ? state.meta.custom_items : [];
+      return [...base, ...custom];
+    }
 
     function getKanbanColumns() {
       if (Array.isArray(CONFIG.project.kanbanColumns) && CONFIG.project.kanbanColumns.length) {
@@ -863,6 +1222,7 @@
       const defaultCol = getDefaultColumnId();
       const initialRaw = (step && step.status) || (item && item.status) || "";
       const initialCol = isValidKanbanCol(initialRaw) ? initialRaw : defaultCol;
+      const baseFields = Object.assign({}, (item && item.fields) || {}, (step && step.fields) || {});
 
       if (saved) {
         const done = Boolean(saved.done);
@@ -879,6 +1239,7 @@
           status,
           pic: saved.pic || "",
           note: saved.note || "",
+          fields: Object.assign({}, baseFields, saved.fields || {}),
           by: saved.by || "",
           at: saved.at || ""
         };
@@ -889,13 +1250,14 @@
         status: initialCol,
         pic: "",
         note: "",
+        fields: baseFields,
         by: "",
         at: ""
       };
     }
 
     function findTaskMetaByKey(taskKey) {
-      for (const item of CONFIG.items) {
+      for (const item of getEffectiveItems()) {
         const steps = item.assignments && item.assignments.length
           ? item.assignments
           : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
@@ -998,6 +1360,10 @@
           const parsed = JSON.parse(raw);
           state.records = parsed.records || {};
           state.links = parsed.links || {};
+          state.meta = {
+            custom_columns: (parsed.meta && Array.isArray(parsed.meta.custom_columns)) ? parsed.meta.custom_columns : [],
+            custom_items: (parsed.meta && Array.isArray(parsed.meta.custom_items)) ? parsed.meta.custom_items : []
+          };
         }
       } catch (e) {}
     }
@@ -1007,6 +1373,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           records: state.records,
           links: state.links,
+          meta: state.meta,
           savedAt: new Date().toISOString()
         }));
       } catch (e) {}
@@ -1045,6 +1412,12 @@
         }
         state.records = data.records || {};
         state.links = data.links || {};
+        if (data.meta && typeof data.meta === "object") {
+          state.meta = {
+            custom_columns: Array.isArray(data.meta.custom_columns) ? data.meta.custom_columns : [],
+            custom_items: Array.isArray(data.meta.custom_items) ? data.meta.custom_items : []
+          };
+        }
         saveLocalCache();
         setSyncStatus("ok", T.cloudSynced);
         document.getElementById("lastSyncText").textContent =
@@ -1079,11 +1452,16 @@
         else if (nextStatus === doneCol || !isValidKanbanCol(nextStatus)) nextStatus = defaultCol;
       }
 
+      const nextFields = patch.fields && typeof patch.fields === "object"
+        ? Object.assign({}, prev.fields || {}, patch.fields)
+        : Object.assign({}, prev.fields || {});
+
       const next = {
         done: nextDone,
         status: nextStatus,
         pic: typeof patch.pic === "string" ? patch.pic : prev.pic,
         note: typeof patch.note === "string" ? patch.note : prev.note,
+        fields: nextFields,
         by: getUserName(),
         at: new Date().toISOString()
       };
@@ -1103,6 +1481,7 @@
             status: next.status,
             pic: next.pic,
             note: next.note,
+            fields: next.fields,
             by: next.by
           })
         });
@@ -1120,9 +1499,37 @@
       }
     }
 
+    async function saveMeta(metaKey, value) {
+      state.meta[metaKey] = value;
+      saveLocalCache();
+      renderFilterChips();
+      render();
+
+      if (!USE_CLOUD_API) return true;
+      try {
+        const res = await fetch("/api/meta", {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ metaKey, value, by: getUserName() })
+        });
+        const data = await res.json();
+        if (res.status === 401 || data.authRequired) {
+          showAuthGate(T.authSessionExpired);
+          return false;
+        }
+        if (!res.ok || !data.ok) throw new Error(data.error || "Meta save failed");
+        setSyncStatus("ok", T.cloudSynced);
+        return true;
+      } catch (e) {
+        setSyncStatus("err", T.saveCached);
+        return false;
+      }
+    }
+
     async function moveItemToStatus(itemId, nextStatus) {
       if (!isValidKanbanCol(nextStatus)) return;
-      const item = CONFIG.items.find(x => x.id === itemId);
+      const item = getEffectiveItems().find(x => x.id === itemId);
       if (!item) return;
       const steps = item.assignments && item.assignments.length
         ? item.assignments
@@ -1139,7 +1546,7 @@
     }
 
     async function toggleWholeItem(itemId, ownerFilter, targetDone) {
-      const item = CONFIG.items.find(x => x.id === itemId);
+      const item = getEffectiveItems().find(x => x.id === itemId);
       if (!item) return;
       const steps = (item.assignments || []).map((step, idx) => ({ step, idx }))
         .filter(x => !ownerFilter || x.step.ownerId === ownerFilter);
@@ -1190,7 +1597,7 @@
 
     function getAllTasks() {
       const all = [];
-      for (const item of CONFIG.items) {
+      for (const item of getEffectiveItems()) {
         const steps = item.assignments && item.assignments.length
           ? item.assignments
           : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
@@ -1205,7 +1612,7 @@
 
     function getAllTags() {
       const seen = new Set();
-      for (const item of CONFIG.items) {
+      for (const item of getEffectiveItems()) {
         for (const tag of (item.tags || [])) {
           if (tag && typeof tag === "string") seen.add(tag.trim());
         }
@@ -1264,19 +1671,21 @@
       const urgentTasks = tasks.filter(t => t.item.urgency === "urgent");
       const urgentDone = urgentTasks.filter(t => t.rec.done).length;
 
-      const totalItems = CONFIG.items.length;
-      const completedItems = CONFIG.items.filter(item => {
+      const allItems = getEffectiveItems();
+      const totalItems = allItems.length;
+      const completedItems = allItems.filter(item => {
         const steps = item.assignments || [];
         return steps.length > 0 && steps.every((s, i) => getTaskRecord(item, s, i).done);
       }).length;
 
-      const linkedCount = CONFIG.items.filter(item =>
+      const linkedCount = allItems.filter(item =>
         getItemLinkSlots(item).some(slot => Boolean(resolveLinkSlot(slot).url))
       ).length;
 
       document.getElementById("pillOwner").textContent = `${doneTasks}/${totalTasks}`;
       document.getElementById("pillCategory").textContent = `${completedItems}/${totalItems}`;
       document.getElementById("pillKanban").textContent = String(totalItems);
+      document.getElementById("pillTable").textContent = String(totalTasks);
       document.getElementById("pillGantt").textContent = String((CONFIG.timelines || []).length);
 
       document.getElementById("metricsRow").innerHTML = `
@@ -1362,7 +1771,7 @@
                 <div class="subtask-row ${rec.done ? "done" : ""}">
                   <input class="subtask-check" type="checkbox" data-task-toggle="${escapeHtml(key)}" ${rec.done ? "checked" : ""} />
                   <div>
-                    <div class="subtask-label">${escapeHtml(step.action)}</div>
+                    <div class="subtask-label">${escapeHtml((rec.fields && rec.fields.action) || step.action)}</div>
                     <div class="subtask-owner">${escapeHtml(T.ownerPrefix)} ${escapeHtml(owner.shortName || owner.name)}</div>
                     ${audit ? `<div class="subtask-audit">${audit}</div>` : ""}
                   </div>
@@ -1381,7 +1790,7 @@
       const sections = [];
 
       for (const owner of CONFIG.owners) {
-        const items = CONFIG.items.filter(item =>
+        const items = getEffectiveItems().filter(item =>
           matchesFilters(item) && (item.assignments || []).some(a => a.ownerId === owner.id)
         );
         if (!items.length) continue;
@@ -1428,7 +1837,7 @@
       const sections = [];
 
       for (const cat of CONFIG.categories) {
-        const items = CONFIG.items.filter(item => item.category === cat.id && matchesFilters(item));
+        const items = getEffectiveItems().filter(item => item.category === cat.id && matchesFilters(item));
         if (!items.length) continue;
 
         let total = 0, done = 0;
@@ -1465,7 +1874,7 @@
     function renderKanban() {
       const cols = getKanbanColumns();
       const doneCol = getDoneColumnId();
-      const filteredItems = CONFIG.items.filter(matchesFilters);
+      const filteredItems = getEffectiveItems().filter(matchesFilters);
       const cardsByCol = {};
       cols.forEach(c => { cardsByCol[c.id] = []; });
 
@@ -1484,11 +1893,11 @@
               id: key,
               colId,
               done: rec.done,
-              code: item.code || item.id,
-              title: step.action,
-              subtitle: item.title !== step.action ? item.title : "",
-              urgency: item.urgency || "",
-              deadline: item.deadline || "",
+              code: (rec.fields && rec.fields.code) || item.code || item.id,
+              title: (rec.fields && rec.fields.action) || step.action,
+              subtitle: ((rec.fields && rec.fields.title) || item.title) !== ((rec.fields && rec.fields.action) || step.action) ? ((rec.fields && rec.fields.title) || item.title) : "",
+              urgency: (rec.fields && rec.fields.urgency !== undefined) ? rec.fields.urgency : (item.urgency || ""),
+              deadline: (rec.fields && rec.fields.deadline !== undefined) ? rec.fields.deadline : (item.deadline || ""),
               owners: [owner.shortName || owner.name],
               pic: rec.pic || "",
               note: rec.note || "",
@@ -1616,6 +2025,786 @@
       document.getElementById("contentArea").innerHTML = boardHtml;
     }
 
+    function getTableColumns() {
+      const kanbanOpts = getKanbanColumns().map(c => ({ value: c.id, label: c.label }));
+      const ownerOpts = (CONFIG.owners || []).map(o => ({ value: o.id, label: o.shortName || o.name }));
+      const catOpts = (CONFIG.categories || []).map(c => ({ value: c.id, label: c.title }));
+      const urgencyOpts = [
+        { value: "", label: T.tablePriorityNormal },
+        { value: "soon", label: T.soon },
+        { value: "urgent", label: T.urgent }
+      ];
+      const base = [
+        { id: "code", label: T.tableColCode, type: "text", width: "80px", sticky: true },
+        { id: "done", label: T.tableColDone, type: "boolean", width: "62px" },
+        { id: "title", label: T.tableColTitle, type: "text", wide: true },
+        { id: "action", label: T.tableColAction, type: "text", wide: true },
+        { id: "status", label: T.tableColStatus, type: "select", options: kanbanOpts },
+        { id: "ownerId", label: T.tableColOwner, type: "select", options: ownerOpts },
+        { id: "category", label: T.tableColCategory, type: "select", options: catOpts },
+        { id: "urgency", label: T.tableColUrgency, type: "select", options: urgencyOpts },
+        { id: "deadline", label: T.tableColDeadline, type: "date" },
+        { id: "pic", label: T.tableColPic, type: "text", mid: true },
+        { id: "tags", label: T.tableColTags, type: "tags", mid: true },
+        { id: "note", label: T.tableColNote, type: "text", wide: true }
+      ];
+      const configured = Array.isArray(CONFIG.project.tableColumns) ? CONFIG.project.tableColumns : [];
+      const dynamic = Array.isArray(state.meta && state.meta.custom_columns) ? state.meta.custom_columns : [];
+      const seen = new Set(base.map(c => c.id));
+      const extras = [];
+      for (const c of [...configured, ...dynamic]) {
+        if (!c || !c.id || seen.has(c.id)) continue;
+        seen.add(c.id);
+        extras.push({
+          id: String(c.id),
+          label: String(c.label || c.id),
+          type: String(c.type || "text").toLowerCase(),
+          currency: String(c.currency || ""),
+          options: Array.isArray(c.options)
+            ? c.options.map(o => typeof o === "string" ? { value: o, label: o } : { value: String(o.value), label: String(o.label || o.value) })
+            : [],
+          custom: true
+        });
+      }
+      return [...base, ...extras];
+    }
+
+    function getCellValue(row, col) {
+      const f = (row.rec && row.rec.fields) || {};
+      switch (col.id) {
+        case "done": return Boolean(row.rec.done);
+        case "status": return row.rec.status;
+        case "pic": return row.rec.pic || "";
+        case "note": return row.rec.note || "";
+        case "code": return f.code !== undefined ? String(f.code) : String(row.item.code || row.item.id);
+        case "title": return f.title !== undefined ? String(f.title) : String(row.item.title || "");
+        case "action": return f.action !== undefined ? String(f.action) : String(row.step.action || "");
+        case "ownerId": return f.ownerId !== undefined ? String(f.ownerId) : String(row.step.ownerId || "");
+        case "category": return f.category !== undefined ? String(f.category) : String(row.item.category || "");
+        case "urgency": return f.urgency !== undefined ? String(f.urgency) : String(row.item.urgency || "");
+        case "deadline": return f.deadline !== undefined ? String(f.deadline) : String(row.item.deadline || "");
+        case "tags": {
+          if (Array.isArray(f.tags)) return f.tags;
+          if (typeof f.tags === "string") return f.tags.split(",").map(s => s.trim()).filter(Boolean);
+          return Array.isArray(row.item.tags) ? row.item.tags : [];
+        }
+        default:
+          return f[col.id] !== undefined ? f[col.id] : "";
+      }
+    }
+
+    function formatCellDisplay(val, col) {
+      if (col.type === "boolean") return val ? T.complete : T.filterOpen;
+      if (col.type === "tags") return Array.isArray(val) ? val.join(", ") : String(val || "");
+      if (col.type === "select") {
+        const match = (col.options || []).find(o => o.value === String(val || ""));
+        return match ? match.label : String(val || "");
+      }
+      if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+        if (val === "" || val === null || val === undefined) return "";
+        const num = Number(val);
+        if (!Number.isFinite(num)) return String(val);
+        return formatNumericValue(num, col);
+      }
+      return String(val || "");
+    }
+
+    function formatNumericValue(num, col) {
+      if (!Number.isFinite(num)) return "-";
+      const rounded = Math.round(num * 100) / 100;
+      if (col.type === "percent") return `${rounded.toLocaleString()}%`;
+      if (col.type === "currency") {
+        const cur = col.currency ? `${col.currency} ` : "";
+        return `${cur}${rounded.toLocaleString()}`;
+      }
+      return rounded.toLocaleString();
+    }
+
+    function getDefaultAggForCol(col) {
+      if (col.type === "number" || col.type === "currency" || col.type === "percent") return "sum";
+      if (col.type === "boolean") return "pct_checked";
+      if (col.type === "date") return "earliest";
+      if (col.id === "code") return "count";
+      if (col.id === "status" || col.id === "ownerId" || col.id === "urgency") return "mode";
+      if (col.id === "category" || col.type === "tags") return "unique";
+      if (col.id === "pic" || col.id === "note") return "filled";
+      return "filled";
+    }
+
+    function getAggOptionsForCol(col) {
+      if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+        return [
+          { id: "sum", label: T.tableAggSum },
+          { id: "avg", label: T.tableAggAvg },
+          { id: "median", label: T.tableAggMedian },
+          { id: "min", label: T.tableAggMin },
+          { id: "max", label: T.tableAggMax },
+          { id: "range", label: T.tableAggRange },
+          { id: "filled", label: T.tableAggFilled },
+          { id: "empty", label: T.tableAggEmpty },
+          { id: "none", label: T.tableAggNone }
+        ];
+      }
+      if (col.type === "boolean") {
+        return [
+          { id: "pct_checked", label: T.tableAggPctChecked },
+          { id: "checked", label: T.tableAggChecked },
+          { id: "unchecked", label: T.tableAggUnchecked },
+          { id: "none", label: T.tableAggNone }
+        ];
+      }
+      if (col.type === "date") {
+        return [
+          { id: "earliest", label: T.tableAggEarliest },
+          { id: "latest", label: T.tableAggLatest },
+          { id: "overdue", label: T.tableAggOverdue },
+          { id: "filled", label: T.tableAggFilled },
+          { id: "empty", label: T.tableAggEmpty },
+          { id: "none", label: T.tableAggNone }
+        ];
+      }
+      if (col.type === "select" || col.type === "tags") {
+        return [
+          { id: "mode", label: T.tableAggMode },
+          { id: "unique", label: T.tableAggUnique },
+          { id: "count", label: T.tableAggCount },
+          { id: "filled", label: T.tableAggFilled },
+          { id: "empty", label: T.tableAggEmpty },
+          { id: "pct_filled", label: T.tableAggPctFilled },
+          { id: "none", label: T.tableAggNone }
+        ];
+      }
+      return [
+        { id: "count", label: T.tableAggCount },
+        { id: "filled", label: T.tableAggFilled },
+        { id: "empty", label: T.tableAggEmpty },
+        { id: "unique", label: T.tableAggUnique },
+        { id: "pct_filled", label: T.tableAggPctFilled },
+        { id: "none", label: T.tableAggNone }
+      ];
+    }
+
+    function computeAggregate(rows, col, aggType) {
+      if (!aggType || aggType === "none") return "";
+      const total = rows.length;
+      if (aggType === "count") return String(total);
+
+      if (col.type === "boolean") {
+        const checked = rows.filter(r => Boolean(getCellValue(r, col))).length;
+        if (aggType === "checked") return String(checked);
+        if (aggType === "unchecked") return String(total - checked);
+        if (aggType === "pct_checked") return total ? `${Math.round((checked / total) * 100)}%` : "0%";
+      }
+
+      if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+        const nums = [];
+        for (const r of rows) {
+          const v = getCellValue(r, col);
+          if (v !== "" && v !== null && v !== undefined) {
+            const n = Number(v);
+            if (Number.isFinite(n)) nums.push(n);
+          }
+        }
+        if (aggType === "filled") return String(nums.length);
+        if (aggType === "empty") return String(total - nums.length);
+        if (!nums.length) return "-";
+        nums.sort((a, b) => a - b);
+        const sum = nums.reduce((a, b) => a + b, 0);
+        if (aggType === "sum") return formatNumericValue(sum, col);
+        if (aggType === "avg") return formatNumericValue(sum / nums.length, col);
+        if (aggType === "median") {
+          const mid = Math.floor(nums.length / 2);
+          const med = nums.length % 2 === 1 ? nums[mid] : (nums[mid - 1] + nums[mid]) / 2;
+          return formatNumericValue(med, col);
+        }
+        if (aggType === "min") return formatNumericValue(nums[0], col);
+        if (aggType === "max") return formatNumericValue(nums[nums.length - 1], col);
+        if (aggType === "range") return formatNumericValue(nums[nums.length - 1] - nums[0], col);
+      }
+
+      if (col.type === "date") {
+        const parsed = [];
+        let overdueCount = 0;
+        const now = Date.now();
+        for (const r of rows) {
+          const raw = String(getCellValue(r, col) || "").trim();
+          if (!raw) continue;
+          const ts = Date.parse(raw);
+          if (!Number.isNaN(ts)) {
+            parsed.push({ ts, raw });
+            if (ts < now && !r.rec.done) overdueCount++;
+          } else {
+            parsed.push({ ts: null, raw });
+          }
+        }
+        if (aggType === "filled") return String(parsed.length);
+        if (aggType === "empty") return String(total - parsed.length);
+        if (aggType === "overdue") return String(overdueCount);
+        const validDates = parsed.filter(d => d.ts !== null).sort((a, b) => a.ts - b.ts);
+        if (!validDates.length) return "-";
+        if (aggType === "earliest") return validDates[0].raw;
+        if (aggType === "latest") return validDates[validDates.length - 1].raw;
+      }
+
+      const vals = [];
+      for (const r of rows) {
+        const v = getCellValue(r, col);
+        if (col.type === "tags") {
+          if (Array.isArray(v) && v.length) vals.push(...v);
+        } else {
+          const disp = formatCellDisplay(v, col).trim();
+          if (disp) vals.push(disp);
+        }
+      }
+      const filledRows = rows.filter(r => {
+        const v = getCellValue(r, col);
+        return col.type === "tags" ? (Array.isArray(v) && v.length > 0) : Boolean(String(v || "").trim());
+      }).length;
+      if (aggType === "filled") return String(filledRows);
+      if (aggType === "empty") return String(total - filledRows);
+      if (aggType === "pct_filled") return total ? `${Math.round((filledRows / total) * 100)}%` : "0%";
+      if (aggType === "unique") return String(new Set(vals).size);
+      if (aggType === "mode") {
+        if (!vals.length) return "-";
+        const freq = new Map();
+        for (const v of vals) freq.set(v, (freq.get(v) || 0) + 1);
+        let bestVal = "";
+        let bestCount = 0;
+        for (const [k, c] of freq.entries()) {
+          if (c > bestCount) { bestVal = k; bestCount = c; }
+        }
+        return `${bestVal} (${bestCount})`;
+      }
+      return "-";
+    }
+
+    function isColumnFilterActive(colId) {
+      const f = state.tableFilters[colId];
+      if (!f) return false;
+      if (Array.isArray(f.values) && f.values.length > 0) return true;
+      if (f.query && f.query.trim()) return true;
+      if (f.min !== undefined && f.min !== "") return true;
+      if (f.max !== undefined && f.max !== "") return true;
+      if (f.emptyMode) return true;
+      return false;
+    }
+
+    function getFilteredAndSortedTableRows(cols) {
+      const baseTasks = getAllTasks().filter(t => matchesFilters(t.item));
+      let rows = baseTasks.filter(row => {
+        for (const col of cols) {
+          const f = state.tableFilters[col.id];
+          if (!f) continue;
+          const val = getCellValue(row, col);
+          const isEmpty = col.type === "tags"
+            ? (!Array.isArray(val) || val.length === 0)
+            : (col.type === "boolean" ? false : String(val === null || val === undefined ? "" : val).trim() === "");
+
+          if (f.emptyMode === "empty" && !isEmpty) return false;
+          if (f.emptyMode === "filled" && isEmpty) return false;
+
+          if (Array.isArray(f.values) && f.values.length > 0) {
+            if (col.type === "tags") {
+              const tags = Array.isArray(val) ? val : [];
+              const hit = f.values.some(v => (v === "__BLANK__" ? tags.length === 0 : tags.includes(v)));
+              if (!hit) return false;
+            } else {
+              const keyVal = col.type === "boolean" ? String(Boolean(val)) : (String(val || "") || "__BLANK__");
+              if (!f.values.includes(keyVal)) return false;
+            }
+          }
+          if (f.query && f.query.trim()) {
+            const hay = formatCellDisplay(val, col).toLowerCase();
+            if (!hay.includes(f.query.trim().toLowerCase())) return false;
+          }
+          if ((f.min !== undefined && f.min !== "") || (f.max !== undefined && f.max !== "")) {
+            const num = Number(val);
+            if (val === "" || val === null || val === undefined || !Number.isFinite(num)) return false;
+            if (f.min !== "" && num < Number(f.min)) return false;
+            if (f.max !== "" && num > Number(f.max)) return false;
+          }
+        }
+        return true;
+      });
+
+      if (state.tableSort.colId) {
+        const sortCol = cols.find(c => c.id === state.tableSort.colId);
+        if (sortCol) {
+          const dir = state.tableSort.dir === "desc" ? -1 : 1;
+          rows = [...rows].sort((a, b) => {
+            const va = getCellValue(a, sortCol);
+            const vb = getCellValue(b, sortCol);
+            if (sortCol.type === "number" || sortCol.type === "currency" || sortCol.type === "percent") {
+              const na = va === "" || va === null ? Number.NEGATIVE_INFINITY : Number(va);
+              const nb = vb === "" || vb === null ? Number.NEGATIVE_INFINITY : Number(vb);
+              return (na - nb) * dir;
+            }
+            if (sortCol.type === "boolean") {
+              return ((va ? 1 : 0) - (vb ? 1 : 0)) * dir;
+            }
+            if (sortCol.type === "date") {
+              const ta = Date.parse(String(va || ""));
+              const tb = Date.parse(String(vb || ""));
+              if (!Number.isNaN(ta) && !Number.isNaN(tb)) return (ta - tb) * dir;
+            }
+            return formatCellDisplay(va, sortCol).localeCompare(formatCellDisplay(vb, sortCol), undefined, { numeric: true, sensitivity: "base" }) * dir;
+          });
+        }
+      }
+      return rows;
+    }
+
+    function commitGridCell(taskKey, colId, rawVal) {
+      const cols = getTableColumns();
+      const col = cols.find(c => c.id === colId);
+      if (!col) return;
+      if (colId === "done") {
+        saveTask(taskKey, { done: Boolean(rawVal) });
+        return;
+      }
+      if (colId === "status") {
+        saveTask(taskKey, { status: String(rawVal) });
+        return;
+      }
+      if (colId === "pic") {
+        saveTask(taskKey, { pic: String(rawVal) });
+        return;
+      }
+      if (colId === "note") {
+        saveTask(taskKey, { note: String(rawVal) });
+        return;
+      }
+      let nextVal = rawVal;
+      if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+        const trimmed = String(rawVal || "").trim();
+        if (trimmed === "") nextVal = "";
+        else {
+          const parsed = Number(trimmed);
+          nextVal = Number.isFinite(parsed) ? parsed : "";
+        }
+      } else if (col.type === "tags") {
+        nextVal = String(rawVal || "").split(",").map(s => s.trim()).filter(Boolean);
+      } else {
+        nextVal = String(rawVal || "").trim();
+      }
+      saveTask(taskKey, { fields: { [colId]: nextVal } });
+    }
+
+    function exportTableDelimited(rows, cols, delimiter, download) {
+      const escapeCell = (val) => {
+        const s = String(val === null || val === undefined ? "" : val);
+        if (delimiter === ",") {
+          return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }
+        return s.replace(/[\t\n\r]+/g, " ");
+      };
+      const lines = [];
+      lines.push(cols.map(c => escapeCell(c.label)).join(delimiter));
+      for (const r of rows) {
+        lines.push(cols.map(c => escapeCell(formatCellDisplay(getCellValue(r, c), c))).join(delimiter));
+      }
+      lines.push(cols.map(c => {
+        const agg = state.tableAggs[c.id] || getDefaultAggForCol(c);
+        const val = computeAggregate(rows, c, agg);
+        return escapeCell(val ? `${agg}: ${val}` : "");
+      }).join(delimiter));
+
+      const out = lines.join("\n");
+      if (download) {
+        const blob = new Blob([out], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${CONFIG.project.slug}-table.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(T.toastCsvExported);
+      } else {
+        navigator.clipboard?.writeText(out)
+          .then(() => showToast(T.toastTsvCopied))
+          .catch(() => showToast(T.toastClipboardBlocked));
+      }
+    }
+
+    function closeTablePopover() {
+      state.openPopover = null;
+      const pop = document.getElementById("tablePopover");
+      pop.classList.remove("open");
+      pop.innerHTML = "";
+    }
+
+    function openColumnFilterPopover(colId, anchorEl) {
+      const cols = getTableColumns();
+      const col = cols.find(c => c.id === colId);
+      if (!col) return;
+      const pop = document.getElementById("tablePopover");
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 295, Math.max(12, rect.left - 80));
+      const top = Math.min(window.innerHeight - 320, rect.bottom + 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      state.openPopover = { type: "filter", colId };
+
+      const current = state.tableFilters[colId] || {};
+      let bodyHtml = "";
+
+      if (col.type === "select" || col.type === "boolean" || col.type === "tags") {
+        const allTasks = getAllTasks();
+        const uniqueMap = new Map();
+        if (col.type === "boolean") {
+          uniqueMap.set("true", T.complete);
+          uniqueMap.set("false", T.filterOpen);
+        } else if (col.type === "select") {
+          (col.options || []).forEach(o => uniqueMap.set(o.value || "__BLANK__", o.label));
+          allTasks.forEach(r => {
+            const v = String(getCellValue(r, col) || "");
+            if (!uniqueMap.has(v || "__BLANK__")) uniqueMap.set(v || "__BLANK__", v || T.tableBlankVal);
+          });
+        } else {
+          let hasBlank = false;
+          allTasks.forEach(r => {
+            const arr = getCellValue(r, col);
+            if (!arr || !arr.length) hasBlank = true;
+            else arr.forEach(t => uniqueMap.set(t, t));
+          });
+          if (hasBlank) uniqueMap.set("__BLANK__", T.tableBlankVal);
+        }
+        const selected = new Set(current.values || []);
+        bodyHtml = `
+          <div class="popover-list">
+            ${Array.from(uniqueMap.entries()).map(([val, lbl]) => `
+              <label class="popover-opt">
+                <input type="checkbox" data-pop-val="${escapeHtml(val)}" ${selected.has(val) ? "checked" : ""} />
+                <span>${escapeHtml(lbl)}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+      } else if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+        bodyHtml = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <input class="inline-input" id="popMin" type="number" step="any" placeholder="${escapeHtml(T.tableFilterMin)}" value="${escapeHtml(current.min || "")}" />
+            <input class="inline-input" id="popMax" type="number" step="any" placeholder="${escapeHtml(T.tableFilterMax)}" value="${escapeHtml(current.max || "")}" />
+          </div>
+          <select class="inline-input" id="popEmptyMode">
+            <option value="" ${!current.emptyMode ? "selected" : ""}>${escapeHtml(T.tableFilterAll)}</option>
+            <option value="filled" ${current.emptyMode === "filled" ? "selected" : ""}>${escapeHtml(T.tableFilterFilledOnly)}</option>
+            <option value="empty" ${current.emptyMode === "empty" ? "selected" : ""}>${escapeHtml(T.tableFilterEmptyOnly)}</option>
+          </select>
+        `;
+      } else {
+        bodyHtml = `
+          <div style="margin-bottom:8px;">
+            <input class="inline-input" id="popQuery" type="text" placeholder="${escapeHtml(T.tableFilterContains)}" value="${escapeHtml(current.query || "")}" />
+          </div>
+          <select class="inline-input" id="popEmptyMode">
+            <option value="" ${!current.emptyMode ? "selected" : ""}>${escapeHtml(T.tableFilterAll)}</option>
+            <option value="filled" ${current.emptyMode === "filled" ? "selected" : ""}>${escapeHtml(T.tableFilterFilledOnly)}</option>
+            <option value="empty" ${current.emptyMode === "empty" ? "selected" : ""}>${escapeHtml(T.tableFilterEmptyOnly)}</option>
+          </select>
+        `;
+      }
+
+      pop.innerHTML = `
+        <h4>${escapeHtml(T.tableFilterTitle)} ${escapeHtml(col.label)}</h4>
+        ${bodyHtml}
+        <div class="popover-actions">
+          <button class="btn btn-sm" type="button" id="popResetBtn">${escapeHtml(T.tableFilterClear)}</button>
+          <button class="btn btn-primary btn-sm" type="button" id="popApplyBtn">${escapeHtml(T.tableFilterApply)}</button>
+        </div>
+      `;
+      pop.classList.add("open");
+
+      document.getElementById("popResetBtn").onclick = () => {
+        delete state.tableFilters[colId];
+        closeTablePopover();
+        render();
+      };
+      document.getElementById("popApplyBtn").onclick = () => {
+        const next = {};
+        if (col.type === "select" || col.type === "boolean" || col.type === "tags") {
+          const vals = Array.from(pop.querySelectorAll("[data-pop-val]:checked")).map(el => el.dataset.popVal);
+          if (vals.length) next.values = vals;
+        } else if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+          const min = document.getElementById("popMin").value.trim();
+          const max = document.getElementById("popMax").value.trim();
+          const emptyMode = document.getElementById("popEmptyMode").value;
+          if (min !== "") next.min = min;
+          if (max !== "") next.max = max;
+          if (emptyMode) next.emptyMode = emptyMode;
+        } else {
+          const query = document.getElementById("popQuery").value.trim();
+          const emptyMode = document.getElementById("popEmptyMode").value;
+          if (query) next.query = query;
+          if (emptyMode) next.emptyMode = emptyMode;
+        }
+        if (Object.keys(next).length) state.tableFilters[colId] = next;
+        else delete state.tableFilters[colId];
+        closeTablePopover();
+        render();
+      };
+    }
+
+    function openColumnPickerPopover(anchorEl) {
+      const cols = getTableColumns();
+      const pop = document.getElementById("tablePopover");
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 260, Math.max(12, rect.left));
+      const top = Math.min(window.innerHeight - 320, rect.bottom + 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      state.openPopover = { type: "columns" };
+
+      pop.innerHTML = `
+        <h4>${escapeHtml(T.tableColumnsBtn)}</h4>
+        <div class="popover-list">
+          ${cols.map(c => `
+            <label class="popover-opt">
+              <input type="checkbox" data-toggle-col="${escapeHtml(c.id)}" ${!state.tableHiddenCols[c.id] ? "checked" : ""} ${c.id === "code" ? "disabled" : ""} />
+              <span>${escapeHtml(c.label)}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div class="popover-actions">
+          <button class="btn btn-sm" type="button" id="popShowAllCols">${escapeHtml(T.tableFilterAll)}</button>
+          <button class="btn btn-primary btn-sm" type="button" id="popCloseCols">OK</button>
+        </div>
+      `;
+      pop.classList.add("open");
+
+      pop.onchange = (e) => {
+        if (e.target.dataset.toggleCol) {
+          if (e.target.checked) delete state.tableHiddenCols[e.target.dataset.toggleCol];
+          else state.tableHiddenCols[e.target.dataset.toggleCol] = true;
+          render();
+        }
+      };
+      document.getElementById("popShowAllCols").onclick = () => {
+        state.tableHiddenCols = {};
+        closeTablePopover();
+        render();
+      };
+      document.getElementById("popCloseCols").onclick = closeTablePopover;
+    }
+
+    function openAddRowModal() {
+      const cols = getKanbanColumns();
+      document.getElementById("newRowCode").value = `T${getEffectiveItems().length + 1}`;
+      document.getElementById("newRowTitle").value = "";
+      document.getElementById("newRowAction").value = "";
+      document.getElementById("newRowDeadline").value = "";
+      document.getElementById("newRowOwner").innerHTML = (CONFIG.owners || []).map(o =>
+        `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)}</option>`
+      ).join("");
+      document.getElementById("newRowCategory").innerHTML = (CONFIG.categories || []).map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`
+      ).join("");
+      document.getElementById("newRowStatus").innerHTML = cols.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`
+      ).join("");
+      document.getElementById("newRowUrgency").innerHTML = `
+        <option value="">${escapeHtml(T.tablePriorityNormal)}</option>
+        <option value="soon">${escapeHtml(T.soon)}</option>
+        <option value="urgent">${escapeHtml(T.urgent)}</option>
+      `;
+      document.getElementById("addRowModal").classList.add("open");
+      document.getElementById("newRowTitle").focus();
+    }
+
+    function openAddColModal() {
+      document.getElementById("newColLabel").value = "";
+      document.getElementById("newColType").value = "number";
+      document.getElementById("newColCurrency").value = "IDR";
+      document.getElementById("newColOptions").value = "";
+      document.getElementById("newColCurrencyWrap").style.display = "none";
+      document.getElementById("newColOptionsWrap").style.display = "none";
+      document.getElementById("addColModal").classList.add("open");
+      document.getElementById("newColLabel").focus();
+    }
+
+    function renderTable() {
+      const allCols = getTableColumns();
+      const visibleCols = allCols.filter(c => !state.tableHiddenCols[c.id]);
+      const allTaskCount = getAllTasks().length;
+      const rows = getFilteredAndSortedTableRows(allCols);
+      const activeFilterCount = allCols.filter(c => isColumnFilterActive(c.id)).length;
+      const selectedCount = rows.filter(r => state.tableSelected.has(r.key)).length;
+      const allVisibleSelected = rows.length > 0 && selectedCount === rows.length;
+      const kanbanCols = getKanbanColumns();
+
+      document.getElementById("quickNav").innerHTML = "";
+
+      const bulkBar = state.tableSelected.size > 0 ? `
+        <div class="grid-bulk-bar">
+          <span>${state.tableSelected.size} ${escapeHtml(T.tableBulkSelected)}</span>
+          <select class="kanban-move-select" id="bulkStatusSelect">
+            <option value="">${escapeHtml(T.tableBulkStatus)}</option>
+            ${kanbanCols.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("")}
+          </select>
+          <select class="kanban-move-select" id="bulkUrgencySelect">
+            <option value="">${escapeHtml(T.tableBulkPriority)}</option>
+            <option value="normal">${escapeHtml(T.tablePriorityNormal)}</option>
+            <option value="soon">${escapeHtml(T.soon)}</option>
+            <option value="urgent">${escapeHtml(T.urgent)}</option>
+          </select>
+          <input class="inline-input" id="bulkPicInput" type="text" style="width:155px;" placeholder="${escapeHtml(T.tableBulkPicPlaceholder)}" />
+          <button class="btn btn-sm" type="button" data-table-action="bulk-done">${escapeHtml(T.markAllDone)}</button>
+          <button class="btn btn-sm" type="button" data-table-action="bulk-open">${escapeHtml(T.markAllOpen)}</button>
+          <button class="btn btn-sm" type="button" data-table-action="bulk-clear">${escapeHtml(T.tableBulkClear)}</button>
+        </div>
+      ` : "";
+
+      const html = `
+        <div class="grid-shell ${state.tableFullscreen ? "fullscreen" : ""}">
+        <div class="grid-toolbar">
+          <div class="grid-toolbar-group">
+            ${state.tableFullscreen ? `<span class="grid-fs-title">${escapeHtml(CONFIG.project.title || "")}</span>` : ""}
+            <button class="btn btn-primary btn-sm" type="button" data-table-action="add-row">${escapeHtml(T.tableAddRow)}</button>
+            <button class="btn btn-sm" type="button" data-table-action="add-col">${escapeHtml(T.tableAddCol)}</button>
+            <button class="btn btn-sm" type="button" data-table-action="col-picker">${escapeHtml(T.tableColumnsBtn)} (${visibleCols.length}/${allCols.length})</button>
+            <button class="btn btn-sm" type="button" data-table-action="toggle-compact">${escapeHtml(state.tableCompact ? T.tableComfortable : T.tableCompact)}</button>
+            ${activeFilterCount ? `<button class="btn btn-sm" type="button" data-table-action="clear-filters">${escapeHtml(T.tableClearFilters)} (${activeFilterCount})</button>` : ""}
+          </div>
+          <div class="grid-toolbar-group">
+            ${state.tableFullscreen ? `<input id="gridFsSearchInput" class="inline-input" type="search" style="width:190px;" placeholder="${escapeHtml(T.searchPlaceholder)}" value="${escapeHtml(state.search)}" />` : ""}
+            <span class="grid-count-info">${escapeHtml(T.tableShowingPrefix)} ${rows.length} ${escapeHtml(T.tableShowingOf)} ${allTaskCount} ${escapeHtml(T.tableShowingRows)}</span>
+            <button class="btn btn-sm" type="button" data-table-action="export-csv">${escapeHtml(T.tableExportCsv)}</button>
+            <button class="btn btn-sm" type="button" data-table-action="copy-tsv">${escapeHtml(T.tableCopyTsv)}</button>
+            <button class="btn btn-sm ${state.tableFullscreen ? "btn-primary" : ""}" type="button" data-table-action="toggle-fullscreen">${escapeHtml(state.tableFullscreen ? T.tableExitFullScreen : T.tableFullScreen)}</button>
+          </div>
+        </div>
+        ${bulkBar}
+        <div class="grid-scroll">
+          <table class="excel-table ${state.tableCompact ? "compact" : ""}">
+            <thead>
+              <tr>
+                <th class="col-sticky-0">
+                  <input type="checkbox" data-table-select-all="1" ${allVisibleSelected ? "checked" : ""} />
+                </th>
+                ${visibleCols.map((col, cIdx) => {
+                  const isSorted = state.tableSort.colId === col.id;
+                  const arrow = isSorted ? (state.tableSort.dir === "asc" ? " ▲" : " ▼") : "";
+                  const filtered = isColumnFilterActive(col.id);
+                  const stickyClass = cIdx === 0 ? "col-sticky-1" : "";
+                  return `
+                    <th class="${stickyClass}">
+                      <div class="th-inner">
+                        <button class="th-sort-btn" type="button" data-table-sort="${escapeHtml(col.id)}">${escapeHtml(col.label)}${arrow}</button>
+                        <button class="th-filter-btn ${filtered ? "active" : ""}" type="button" data-table-filter="${escapeHtml(col.id)}" title="${escapeHtml(T.tableFilterTitle)} ${escapeHtml(col.label)}">⏷</button>
+                      </div>
+                    </th>
+                  `;
+                }).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length ? rows.map((row, rIdx) => {
+                const isSelected = state.tableSelected.has(row.key);
+                const rowClass = isSelected
+                  ? "row-selected"
+                  : row.rec.done
+                  ? "row-done"
+                  : row.rec.status === "blocked"
+                  ? "row-blocked"
+                  : "";
+                return `
+                  <tr class="${rowClass}">
+                    <td class="col-sticky-0">
+                      <input type="checkbox" data-table-select="${escapeHtml(row.key)}" ${isSelected ? "checked" : ""} />
+                    </td>
+                    ${visibleCols.map((col, cIdx) => {
+                      const val = getCellValue(row, col);
+                      const stickyClass = cIdx === 0 ? "col-sticky-1" : "";
+                      const isMissingPic = col.id === "pic" && !val && !row.rec.done;
+                      const cellClass = `${stickyClass} ${isMissingPic ? "grid-cell-missing" : ""}`.trim();
+                      const commonAttrs = `data-grid-key="${escapeHtml(row.key)}" data-grid-col="${escapeHtml(col.id)}" data-row-idx="${rIdx}" data-col-idx="${cIdx}"`;
+
+                      if (col.type === "boolean") {
+                        return `<td class="${cellClass}" style="text-align:center;"><input class="subtask-check grid-cell-ctrl" type="checkbox" ${commonAttrs} ${val ? "checked" : ""} /></td>`;
+                      }
+                      if (col.type === "select") {
+                        const opts = col.options || [];
+                        const hasCurrent = opts.some(o => o.value === String(val || ""));
+                        return `
+                          <td class="${cellClass}">
+                            <select class="grid-select grid-cell-ctrl" ${commonAttrs}>
+                              ${!hasCurrent ? `<option value="${escapeHtml(val || "")}" selected>${escapeHtml(val || "-")}</option>` : ""}
+                              ${opts.map(o => `<option value="${escapeHtml(o.value)}" ${o.value === String(val || "") ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
+                            </select>
+                          </td>
+                        `;
+                      }
+                      const inputType = (col.type === "number" || col.type === "currency" || col.type === "percent") ? "number" : "text";
+                      const extraClass = (col.type === "number" || col.type === "currency" || col.type === "percent")
+                        ? "col-num"
+                        : col.wide ? "col-wide" : col.mid ? "col-mid" : "";
+                      const strVal = col.type === "tags"
+                        ? (Array.isArray(val) ? val.join(", ") : String(val || ""))
+                        : (val === null || val === undefined ? "" : String(val));
+                      return `
+                        <td class="${cellClass}">
+                          <input class="grid-input grid-cell-ctrl ${extraClass}" type="${inputType}" ${inputType === "number" ? 'step="any"' : ""} ${commonAttrs} data-orig-val="${escapeHtml(strVal)}" value="${escapeHtml(strVal)}" />
+                        </td>
+                      `;
+                    }).join("")}
+                  </tr>
+                `;
+              }).join("") : `<tr><td colspan="${visibleCols.length + 1}" style="text-align:center;padding:24px;color:var(--text-muted);">${escapeHtml(T.noTasks)}</td></tr>`}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="col-sticky-0" title="Aggregate">Σ</td>
+                ${visibleCols.map((col, cIdx) => {
+                  const aggType = state.tableAggs[col.id] || getDefaultAggForCol(col);
+                  const aggOpts = getAggOptionsForCol(col);
+                  const aggVal = computeAggregate(rows, col, aggType);
+                  const stickyClass = cIdx === 0 ? "col-sticky-1" : "";
+                  const isNum = col.type === "number" || col.type === "currency" || col.type === "percent";
+                  return `
+                    <td class="${stickyClass}">
+                      <div class="agg-cell">
+                        <span class="agg-val ${isNum ? "num" : ""}">${escapeHtml(aggVal || "-")}</span>
+                        <select class="agg-select" data-agg-col="${escapeHtml(col.id)}">
+                          ${aggOpts.map(o => `<option value="${escapeHtml(o.id)}" ${o.id === aggType ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
+                        </select>
+                      </div>
+                    </td>
+                  `;
+                }).join("")}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        </div>
+      `;
+
+      document.getElementById("contentArea").innerHTML = html;
+      document.body.style.overflow = state.tableFullscreen ? "hidden" : "";
+      const fsSearch = document.getElementById("gridFsSearchInput");
+      if (fsSearch) {
+        fsSearch.oninput = (e) => {
+          state.search = e.target.value;
+          document.getElementById("searchInput").value = state.search;
+          const pos = e.target.selectionStart;
+          render();
+          const refreshed = document.getElementById("gridFsSearchInput");
+          if (refreshed) {
+            refreshed.focus();
+            if (typeof pos === "number") refreshed.setSelectionRange(pos, pos);
+          }
+        };
+      }
+
+      if (state.pendingGridFocus) {
+        const { rowIdx, colIdx } = state.pendingGridFocus;
+        state.pendingGridFocus = null;
+        const nextEl = document.querySelector(`.grid-cell-ctrl[data-row-idx="${rowIdx}"][data-col-idx="${colIdx}"]`);
+        if (nextEl) {
+          nextEl.focus();
+          if (typeof nextEl.select === "function") nextEl.select();
+        }
+      }
+    }
+
     function renderGantt() {
       const timelines = CONFIG.timelines || [];
       const outline = timelines.map((t, i) => ({ anchor: "gantt-" + i, label: t.title, done: 0, total: (t.rows || []).length }));
@@ -1712,14 +2901,15 @@
       if (ownerId) {
         const owner = getOwnerById(ownerId);
         lines.push(`*${CONFIG.project.title} - ${owner.name}*`);
-        CONFIG.items.forEach(item => {
+        getEffectiveItems().forEach(item => {
           (item.assignments || []).forEach((a, idx) => {
             if (a.ownerId !== ownerId) return;
             const rec = getTaskRecord(item, a, idx);
             const mark = rec.done ? "[DONE]" : "[OPEN]";
             const pic = rec.pic ? ` (PIC: ${rec.pic})` : "";
             const note = rec.note ? ` - ${rec.note}` : "";
-            lines.push(`${mark} [${item.code || item.id}] ${a.action}${pic}${note}`);
+            const actionText = (rec.fields && rec.fields.action) || a.action;
+            lines.push(`${mark} [${item.code || item.id}] ${actionText}${pic}${note}`);
           });
         });
       } else {
@@ -1761,7 +2951,7 @@
     }
 
     function openLinkModal(itemId, linkKey) {
-      const item = CONFIG.items.find(x => x.id === itemId);
+      const item = getEffectiveItems().find(x => x.id === itemId);
       if (!item) return;
       const slot = getItemLinkSlots(item).find(s => s.linkKey === linkKey);
       if (!slot) return;
@@ -1795,7 +2985,26 @@
       document.getElementById("tabOwnerText").textContent = T.tabOwner;
       document.getElementById("tabCategoryText").textContent = T.tabCategory;
       document.getElementById("tabKanbanText").textContent = T.tabKanban;
+      document.getElementById("tabTableText").textContent = T.tabTable;
       document.getElementById("tabGanttText").textContent = T.tabGantt;
+      document.getElementById("addRowModalTitle").textContent = T.tableAddRowTitle;
+      document.getElementById("newRowCodeLabel").textContent = T.tableColCode;
+      document.getElementById("newRowTitleLabel").textContent = T.tableColTitle;
+      document.getElementById("newRowActionLabel").textContent = T.tableAddRowAction;
+      document.getElementById("newRowOwnerLabel").textContent = T.tableColOwner;
+      document.getElementById("newRowCategoryLabel").textContent = T.tableColCategory;
+      document.getElementById("newRowStatusLabel").textContent = T.tableColStatus;
+      document.getElementById("newRowUrgencyLabel").textContent = T.tableColUrgency;
+      document.getElementById("newRowDeadlineLabel").textContent = T.tableColDeadline;
+      document.getElementById("btnCancelAddRow").textContent = T.modalCancel;
+      document.getElementById("btnSubmitAddRow").textContent = T.tableAddRowSubmit;
+      document.getElementById("addColModalTitle").textContent = T.tableAddColTitle;
+      document.getElementById("newColLabelText").textContent = T.tableAddColName;
+      document.getElementById("newColTypeText").textContent = T.tableAddColType;
+      document.getElementById("newColCurrencyText").textContent = T.tableAddColCurrency;
+      document.getElementById("newColOptionsText").textContent = T.tableAddColOptions;
+      document.getElementById("btnCancelAddCol").textContent = T.modalCancel;
+      document.getElementById("btnSubmitAddCol").textContent = T.tableAddColSubmit;
       document.getElementById("searchInput").placeholder = T.searchPlaceholder;
       document.getElementById("btnBackTop").textContent = T.backTop;
       document.getElementById("linkUrlLabel").textContent = T.modalUrlLabel;
@@ -1865,6 +3074,8 @@
     }
 
     function showAuthGate(errorMessage = "") {
+      state.tableFullscreen = false;
+      document.body.style.overflow = "";
       if (state.syncTimer) {
         clearInterval(state.syncTimer);
         state.syncTimer = null;
@@ -2041,8 +3252,76 @@
           } else {
             moveTaskToStatus(t.dataset.kanbanMoveId, t.value);
           }
+        } else if (t.dataset.gridKey && t.dataset.gridCol) {
+          const val = t.type === "checkbox" ? t.checked : t.value;
+          commitGridCell(t.dataset.gridKey, t.dataset.gridCol, val);
+        } else if (t.dataset.aggCol) {
+          state.tableAggs[t.dataset.aggCol] = t.value;
+          render();
+        } else if (t.dataset.tableSelect) {
+          if (t.checked) state.tableSelected.add(t.dataset.tableSelect);
+          else state.tableSelected.delete(t.dataset.tableSelect);
+          render();
+        } else if (t.dataset.tableSelectAll) {
+          const cols = getTableColumns();
+          const visibleRows = getFilteredAndSortedTableRows(cols);
+          if (t.checked) visibleRows.forEach(r => state.tableSelected.add(r.key));
+          else visibleRows.forEach(r => state.tableSelected.delete(r.key));
+          render();
+        } else if (t.id === "bulkStatusSelect" && t.value) {
+          const nextStatus = t.value;
+          const keys = Array.from(state.tableSelected);
+          Promise.all(keys.map(k => saveTask(k, { status: nextStatus }, true))).then(() => {
+            showToast(T.toastBulkUpdated);
+            render();
+          });
+        } else if (t.id === "bulkUrgencySelect" && t.value) {
+          const nextUrgency = t.value === "normal" ? "" : t.value;
+          const keys = Array.from(state.tableSelected);
+          Promise.all(keys.map(k => saveTask(k, { fields: { urgency: nextUrgency } }, true))).then(() => {
+            showToast(T.toastBulkUpdated);
+            render();
+          });
         }
       };
+
+      area.onkeydown = (e) => {
+        const t = e.target;
+        if (t.id === "bulkPicInput" && e.key === "Enter") {
+          e.preventDefault();
+          const picVal = t.value.trim();
+          const keys = Array.from(state.tableSelected);
+          Promise.all(keys.map(k => saveTask(k, { pic: picVal }, true))).then(() => {
+            showToast(T.toastBulkUpdated);
+            render();
+          });
+          return;
+        }
+        if (!t.dataset.gridKey || !t.dataset.gridCol) return;
+        const rIdx = Number(t.dataset.rowIdx);
+        const cIdx = Number(t.dataset.colIdx);
+        if (e.key === "Escape") {
+          if (t.dataset.origVal !== undefined) t.value = t.dataset.origVal;
+          t.blur();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          const nextRow = Math.max(0, rIdx + (e.shiftKey ? -1 : 1));
+          state.pendingGridFocus = { rowIdx: nextRow, colIdx: cIdx };
+          commitGridCell(t.dataset.gridKey, t.dataset.gridCol, t.type === "checkbox" ? t.checked : t.value);
+        } else if (e.key === "Tab") {
+          const visibleCount = getTableColumns().filter(c => !state.tableHiddenCols[c.id]).length;
+          let nextCol = cIdx + (e.shiftKey ? -1 : 1);
+          let nextRow = rIdx;
+          if (nextCol >= visibleCount) { nextCol = 0; nextRow = rIdx + 1; }
+          else if (nextCol < 0) { nextCol = visibleCount - 1; nextRow = Math.max(0, rIdx - 1); }
+          if (t.dataset.origVal !== undefined && t.value !== t.dataset.origVal) {
+            e.preventDefault();
+            state.pendingGridFocus = { rowIdx: nextRow, colIdx: nextCol };
+            commitGridCell(t.dataset.gridKey, t.dataset.gridCol, t.value);
+          }
+        }
+      };
+
       area.onclick = (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
@@ -2063,6 +3342,57 @@
             moveItemToStatus(btn.dataset.kanbanDoneId, doneCol);
           } else {
             moveTaskToStatus(btn.dataset.kanbanDoneId, doneCol);
+          }
+        } else if (btn.dataset.tableSort) {
+          const colId = btn.dataset.tableSort;
+          if (state.tableSort.colId !== colId) {
+            state.tableSort = { colId, dir: "asc" };
+          } else if (state.tableSort.dir === "asc") {
+            state.tableSort = { colId, dir: "desc" };
+          } else {
+            state.tableSort = { colId: null, dir: "asc" };
+          }
+          render();
+        } else if (btn.dataset.tableFilter) {
+          e.stopPropagation();
+          if (state.openPopover && state.openPopover.type === "filter" && state.openPopover.colId === btn.dataset.tableFilter) {
+            closeTablePopover();
+          } else {
+            openColumnFilterPopover(btn.dataset.tableFilter, btn);
+          }
+        } else if (btn.dataset.tableAction) {
+          const action = btn.dataset.tableAction;
+          if (action === "add-row") openAddRowModal();
+          else if (action === "add-col") openAddColModal();
+          else if (action === "col-picker") {
+            e.stopPropagation();
+            if (state.openPopover && state.openPopover.type === "columns") closeTablePopover();
+            else openColumnPickerPopover(btn);
+          } else if (action === "toggle-compact") {
+            state.tableCompact = !state.tableCompact;
+            render();
+          } else if (action === "toggle-fullscreen") {
+            state.tableFullscreen = !state.tableFullscreen;
+            closeTablePopover();
+            render();
+          } else if (action === "clear-filters") {
+            state.tableFilters = {};
+            render();
+          } else if (action === "export-csv" || action === "copy-tsv") {
+            const allCols = getTableColumns();
+            const visCols = allCols.filter(c => !state.tableHiddenCols[c.id]);
+            const rows = getFilteredAndSortedTableRows(allCols);
+            exportTableDelimited(rows, visCols, action === "export-csv" ? "," : "\t", action === "export-csv");
+          } else if (action === "bulk-done" || action === "bulk-open") {
+            const targetDone = action === "bulk-done";
+            const keys = Array.from(state.tableSelected);
+            Promise.all(keys.map(k => saveTask(k, { done: targetDone }, true))).then(() => {
+              showToast(T.toastBulkUpdated);
+              render();
+            });
+          } else if (action === "bulk-clear") {
+            state.tableSelected.clear();
+            render();
           }
         }
       };
@@ -2118,10 +3448,11 @@
 
     function render() {
       renderMetrics();
-      document.getElementById("mainLayout").classList.toggle("kanban-mode", state.activeTab === "kanban");
+      document.getElementById("mainLayout").classList.toggle("kanban-mode", state.activeTab === "kanban" || state.activeTab === "table");
       if (state.activeTab === "owner") renderByOwner();
       else if (state.activeTab === "category") renderByCategory();
       else if (state.activeTab === "kanban") renderKanban();
+      else if (state.activeTab === "table") renderTable();
       else renderGantt();
       updateActiveOutlineOnScroll();
     }
@@ -2138,6 +3469,7 @@
       document.getElementById("tabOwner").onclick = () => switchTab("owner");
       document.getElementById("tabCategory").onclick = () => switchTab("category");
       document.getElementById("tabKanban").onclick = () => switchTab("kanban");
+      document.getElementById("tabTable").onclick = () => switchTab("table");
       document.getElementById("tabGantt").onclick = () => switchTab("gantt");
       document.getElementById("btnBackTop").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
       document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; render(); };
@@ -2150,7 +3482,7 @@
       };
 
       document.getElementById("btnExportJson").onclick = () => {
-        const blob = new Blob([JSON.stringify({ project: CONFIG.project.slug, records: state.records, links: state.links }, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ project: CONFIG.project.slug, records: state.records, links: state.links, meta: state.meta }, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `${CONFIG.project.slug}-state.json`;
@@ -2166,7 +3498,14 @@
           const data = JSON.parse(await file.text());
           state.records = data.records || {};
           state.links = data.links || {};
+          if (data.meta && typeof data.meta === "object") {
+            state.meta = {
+              custom_columns: Array.isArray(data.meta.custom_columns) ? data.meta.custom_columns : [],
+              custom_items: Array.isArray(data.meta.custom_items) ? data.meta.custom_items : []
+            };
+          }
           saveLocalCache();
+          renderFilterChips();
           render();
           showToast(T.toastImported);
         } catch (err) {
@@ -2174,6 +3513,82 @@
         }
         e.target.value = "";
       };
+
+      document.getElementById("btnCancelAddRow").onclick = () => document.getElementById("addRowModal").classList.remove("open");
+      document.getElementById("addRowForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const code = document.getElementById("newRowCode").value.trim() || `T${getEffectiveItems().length + 1}`;
+        const title = document.getElementById("newRowTitle").value.trim();
+        if (!title) return;
+        const action = document.getElementById("newRowAction").value.trim() || title;
+        const ownerId = document.getElementById("newRowOwner").value || (CONFIG.owners[0]?.id || "team");
+        const category = document.getElementById("newRowCategory").value || (CONFIG.categories[0]?.id || "general");
+        const status = document.getElementById("newRowStatus").value || getDefaultColumnId();
+        const urgency = document.getElementById("newRowUrgency").value || "";
+        const deadline = document.getElementById("newRowDeadline").value.trim();
+        const id = `custom_${Date.now().toString(36)}`;
+        const newItem = {
+          id,
+          code,
+          category,
+          title,
+          status,
+          urgency,
+          deadline,
+          assignments: [{ ownerId, action, status }]
+        };
+        const nextItems = [...(state.meta.custom_items || []), newItem];
+        document.getElementById("addRowModal").classList.remove("open");
+        await saveMeta("custom_items", nextItems);
+        showToast(T.toastRowAdded);
+      };
+
+      document.getElementById("newColType").onchange = (e) => {
+        document.getElementById("newColCurrencyWrap").style.display = e.target.value === "currency" ? "block" : "none";
+        document.getElementById("newColOptionsWrap").style.display = e.target.value === "select" ? "block" : "none";
+      };
+      document.getElementById("btnCancelAddCol").onclick = () => document.getElementById("addColModal").classList.remove("open");
+      document.getElementById("addColForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const label = document.getElementById("newColLabel").value.trim();
+        if (!label) return;
+        const type = document.getElementById("newColType").value || "text";
+        const slugBase = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24) || "col";
+        const id = `c_${slugBase}_${Date.now().toString(36).slice(-3)}`;
+        const colDef = { id, label, type };
+        if (type === "currency") colDef.currency = document.getElementById("newColCurrency").value.trim().toUpperCase() || "IDR";
+        if (type === "select") {
+          colDef.options = document.getElementById("newColOptions").value.split(",").map(s => s.trim()).filter(Boolean);
+        }
+        const nextCols = [...(state.meta.custom_columns || []), colDef];
+        document.getElementById("addColModal").classList.remove("open");
+        await saveMeta("custom_columns", nextCols);
+        showToast(T.toastColAdded);
+      };
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (state.openPopover) {
+          closeTablePopover();
+          return;
+        }
+        const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "select" || tag === "textarea") return;
+        if (document.querySelector(".modal-backdrop.open")) return;
+        if (state.tableFullscreen) {
+          state.tableFullscreen = false;
+          document.body.style.overflow = "";
+          render();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!state.openPopover) return;
+        const pop = document.getElementById("tablePopover");
+        if (!pop.contains(e.target) && !e.target.closest("[data-table-filter]") && !e.target.closest('[data-table-action="col-picker"]')) {
+          closeTablePopover();
+        }
+      });
 
       document.getElementById("btnCancelLink").onclick = closeLinkModal;
       document.getElementById("btnRevertLink").onclick = async () => {
@@ -2202,10 +3617,16 @@
     }
 
     function switchTab(tab) {
+      closeTablePopover();
+      if (tab !== "table" && state.tableFullscreen) {
+        state.tableFullscreen = false;
+        document.body.style.overflow = "";
+      }
       state.activeTab = tab;
       document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
       document.getElementById("tabCategory").classList.toggle("active", tab === "category");
       document.getElementById("tabKanban").classList.toggle("active", tab === "kanban");
+      document.getElementById("tabTable").classList.toggle("active", tab === "table");
       document.getElementById("tabGantt").classList.toggle("active", tab === "gantt");
       render();
     }
