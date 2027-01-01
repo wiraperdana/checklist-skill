@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS checklist_tasks (
   task_key TEXT PRIMARY KEY,
   done INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT '',
   pic TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
   updated_by TEXT NOT NULL DEFAULT '',

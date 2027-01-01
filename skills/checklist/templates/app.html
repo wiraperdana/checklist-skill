@@ -258,6 +258,84 @@
     .gantt-bar.amber { background: var(--amber); }
     .gantt-bar.navy { background: var(--navy); }
 
+    .layout.kanban-mode { grid-template-columns: 1fr; }
+    .layout.kanban-mode .sidebar { display: none; }
+    .kanban-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px; padding: 10px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .kanban-mode-switch { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .kanban-hint { font-size: 12px; color: var(--text-muted); }
+    .kanban-board {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px; align-items: start;
+    }
+    .kanban-col {
+      background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; min-height: 320px; display: flex; flex-direction: column; gap: 10px;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .kanban-col.drag-over {
+      background: var(--navy-soft); border-color: var(--navy);
+      box-shadow: inset 0 0 0 2px rgba(20, 54, 93, 0.2);
+    }
+    .kanban-col-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 8px; border-bottom: 2px solid var(--border-strong);
+    }
+    .kanban-col-head.tone-navy { border-bottom-color: var(--navy); }
+    .kanban-col-head.tone-teal { border-bottom-color: var(--teal); }
+    .kanban-col-head.tone-amber { border-bottom-color: var(--amber); }
+    .kanban-col-head.tone-rose { border-bottom-color: var(--rose); }
+    .kanban-col-head.tone-green { border-bottom-color: var(--green); }
+    .kanban-col-title {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 13.5px; font-weight: 700; color: var(--navy);
+    }
+    .kanban-col-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+    .kanban-col-dot.tone-navy { background: var(--navy); }
+    .kanban-col-dot.tone-teal { background: var(--teal); }
+    .kanban-col-dot.tone-amber { background: var(--amber); }
+    .kanban-col-dot.tone-rose { background: var(--rose); }
+    .kanban-col-dot.tone-green { background: var(--green); }
+    .kanban-col-count {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border);
+    }
+    .kanban-col-body { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .kanban-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; box-shadow: var(--shadow-sm); cursor: grab;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+    }
+    .kanban-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging { opacity: 0.45; transform: scale(0.98); }
+    .kanban-card.done-card { border-color: var(--green-border); background: #fafefb; }
+    .kanban-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
+    .kanban-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .kanban-card-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+    .kanban-card-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .kanban-card-note {
+      font-size: 11.5px; color: var(--text-secondary); background: var(--surface-subtle);
+      border-radius: 6px; padding: 5px 8px; margin-top: 7px;
+    }
+    .kanban-card-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
+    .kanban-move-select {
+      border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 7px;
+      font-size: 11.5px; font-weight: 600; background: var(--surface); color: var(--text);
+      max-width: 155px; cursor: pointer;
+    }
+    .kanban-empty {
+      border: 1px dashed var(--border-strong); border-radius: 8px; padding: 18px 10px;
+      text-align: center; font-size: 12px; color: var(--text-muted);
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
       display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
@@ -290,8 +368,9 @@
       .subtask-row { grid-template-columns: auto 1fr; }
     }
     @media print {
-      .hero-actions, .toolbar, .quick-nav, .sidebar, .btn, .toast, .modal-backdrop { display: none !important; }
+      .hero-actions, .toolbar, .quick-nav, .sidebar, .btn, .toast, .modal-backdrop, .kanban-toolbar, .kanban-card-foot { display: none !important; }
       .layout { grid-template-columns: 1fr; }
+      .kanban-board { grid-template-columns: repeat(2, 1fr); }
       .app { padding: 0; }
     }
   </style>
@@ -339,6 +418,7 @@
         <div class="tabs">
           <button class="tab-btn active" id="tabOwner" type="button"><span id="tabOwnerText"></span> <span class="tab-pill" id="pillOwner">0/0</span></button>
           <button class="tab-btn" id="tabCategory" type="button"><span id="tabCategoryText"></span> <span class="tab-pill" id="pillCategory">0/0</span></button>
+          <button class="tab-btn" id="tabKanban" type="button"><span id="tabKanbanText"></span> <span class="tab-pill" id="pillKanban">0</span></button>
           <button class="tab-btn" id="tabGantt" type="button"><span id="tabGanttText"></span> <span class="tab-pill" id="pillGantt">0</span></button>
         </div>
         <div class="filters">
@@ -350,7 +430,7 @@
 
     <nav class="quick-nav" id="quickNav"></nav>
 
-    <div class="layout">
+    <div class="layout" id="mainLayout">
       <aside class="sidebar">
         <div class="sidebar-head">
           <span id="outlineTitle"></span>
@@ -414,7 +494,20 @@
         namePlaceholder: "e.g. Alex",
         tabOwner: "By Owner / PIC",
         tabCategory: "By Phase / Category",
+        tabKanban: "Kanban Board",
         tabGantt: "Timeline & Gantt",
+        kanbanGroupItems: "By Deliverable",
+        kanbanGroupTasks: "By Action Item",
+        kanbanColTodo: "To Do",
+        kanbanColInProgress: "In Progress",
+        kanbanColBlocked: "Blocked",
+        kanbanColDone: "Done",
+        kanbanEmptyCol: "Drop card here",
+        kanbanMoveTo: "Move to",
+        kanbanMarkDone: "Done",
+        kanbanSubtasksLabel: "done",
+        kanbanDragHint: "Drag cards between columns or use the column selector.",
+        outlineKanban: "Kanban Columns",
         searchPlaceholder: "Search tasks, codes, PIC, notes...",
         filterAll: "All",
         filterOpen: "Pending",
@@ -491,7 +584,20 @@
         namePlaceholder: "mis. Wira",
         tabOwner: "Per PIC / Penanggung Jawab",
         tabCategory: "Per Fase / Kategori",
+        tabKanban: "Papan Kanban",
         tabGantt: "Jadwal & Gantt",
+        kanbanGroupItems: "Per Deliverable",
+        kanbanGroupTasks: "Per Subtask",
+        kanbanColTodo: "Belum Dikerjakan",
+        kanbanColInProgress: "Sedang Dikerjakan",
+        kanbanColBlocked: "Tertahan",
+        kanbanColDone: "Selesai",
+        kanbanEmptyCol: "Taruh kartu di sini",
+        kanbanMoveTo: "Pindah ke",
+        kanbanMarkDone: "Selesai",
+        kanbanSubtasksLabel: "selesai",
+        kanbanDragHint: "Seret kartu antar kolom atau pakai pemilih kolom.",
+        outlineKanban: "Kolom Kanban",
         searchPlaceholder: "Cari tugas, kode, PIC, catatan...",
         filterAll: "Semua",
         filterOpen: "Belum selesai",
@@ -565,12 +671,125 @@
 
     const state = {
       activeTab: "owner",
+      kanbanMode: "items",
       search: "",
       filter: "all",
       records: {},
       links: {},
-      editingSlot: null
+      editingSlot: null,
+      dragging: null
     };
+
+    function getKanbanColumns() {
+      if (Array.isArray(CONFIG.project.kanbanColumns) && CONFIG.project.kanbanColumns.length) {
+        const cols = CONFIG.project.kanbanColumns.map(col => ({
+          id: String(col.id),
+          label: String(col.label || col.id),
+          tone: String(col.tone || "slate"),
+          isDone: Boolean(col.isDone || col.id === "done")
+        }));
+        if (!cols.some(c => c.isDone)) cols[cols.length - 1].isDone = true;
+        return cols;
+      }
+      return [
+        { id: "todo", label: T.kanbanColTodo, tone: "slate", isDone: false },
+        { id: "in_progress", label: T.kanbanColInProgress, tone: "navy", isDone: false },
+        { id: "blocked", label: T.kanbanColBlocked, tone: "rose", isDone: false },
+        { id: "done", label: T.kanbanColDone, tone: "green", isDone: true }
+      ];
+    }
+
+    function getDoneColumnId() {
+      const cols = getKanbanColumns();
+      const doneCol = cols.find(c => c.isDone);
+      return doneCol ? doneCol.id : cols[cols.length - 1].id;
+    }
+
+    function getDefaultColumnId() {
+      const cols = getKanbanColumns();
+      const firstOpen = cols.find(c => !c.isDone);
+      return firstOpen ? firstOpen.id : cols[0].id;
+    }
+
+    function isValidKanbanCol(colId) {
+      return Boolean(colId) && getKanbanColumns().some(c => c.id === colId);
+    }
+
+    function getTaskRecord(item, step, idx) {
+      const key = makeTaskKey(item.id, step.ownerId, idx);
+      const saved = state.records[key];
+      const doneCol = getDoneColumnId();
+      const defaultCol = getDefaultColumnId();
+      const initialRaw = (step && step.status) || (item && item.status) || "";
+      const initialCol = isValidKanbanCol(initialRaw) ? initialRaw : defaultCol;
+
+      if (saved) {
+        const done = Boolean(saved.done);
+        let status = doneCol;
+        if (!done) {
+          if (isValidKanbanCol(saved.status) && saved.status !== doneCol) {
+            status = saved.status;
+          } else {
+            status = initialCol !== doneCol ? initialCol : defaultCol;
+          }
+        }
+        return {
+          done,
+          status,
+          pic: saved.pic || "",
+          note: saved.note || "",
+          by: saved.by || "",
+          at: saved.at || ""
+        };
+      }
+
+      return {
+        done: initialCol === doneCol,
+        status: initialCol,
+        pic: "",
+        note: "",
+        by: "",
+        at: ""
+      };
+    }
+
+    function findTaskMetaByKey(taskKey) {
+      for (const item of CONFIG.items) {
+        const steps = item.assignments && item.assignments.length
+          ? item.assignments
+          : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
+        for (let idx = 0; idx < steps.length; idx++) {
+          if (makeTaskKey(item.id, steps[idx].ownerId, idx) === taskKey) {
+            return { item, step: steps[idx], idx };
+          }
+        }
+      }
+      return null;
+    }
+
+    function resolveItemStatus(item) {
+      const cols = getKanbanColumns();
+      const doneCol = getDoneColumnId();
+      const defaultCol = getDefaultColumnId();
+      const steps = item.assignments && item.assignments.length
+        ? item.assignments
+        : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
+      const statuses = steps.map((step, idx) => getTaskRecord(item, step, idx).status);
+
+      if (statuses.length && statuses.every(s => s === doneCol)) return doneCol;
+      if (isValidKanbanCol("blocked") && statuses.includes("blocked")) return "blocked";
+      if (statuses.some(s => s === doneCol)) {
+        const progressCol = cols.find(c => c.id === "in_progress")
+          || cols.find(c => !c.isDone && c.id !== defaultCol)
+          || cols[0];
+        return progressCol.id;
+      }
+      const unique = Array.from(new Set(statuses));
+      if (unique.length === 1 && isValidKanbanCol(unique[0])) return unique[0];
+      if (isValidKanbanCol("in_progress") && statuses.includes("in_progress")) return "in_progress";
+      const nonDefault = statuses.find(s => s !== defaultCol && isValidKanbanCol(s));
+      return nonDefault || defaultCol;
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -684,9 +903,28 @@
     }
 
     async function saveTask(taskKey, patch, skipRender = false) {
-      const prev = state.records[taskKey] || { done: false, pic: "", note: "", by: "", at: "" };
+      const meta = findTaskMetaByKey(taskKey);
+      const doneCol = getDoneColumnId();
+      const defaultCol = getDefaultColumnId();
+      const prev = meta
+        ? getTaskRecord(meta.item, meta.step, meta.idx)
+        : (state.records[taskKey] || { done: false, status: defaultCol, pic: "", note: "", by: "", at: "" });
+
+      let nextDone = typeof patch.done === "boolean" ? patch.done : prev.done;
+      let nextStatus = typeof patch.status === "string" && isValidKanbanCol(patch.status)
+        ? patch.status
+        : prev.status;
+
+      if (typeof patch.status === "string" && isValidKanbanCol(patch.status)) {
+        nextDone = patch.status === doneCol;
+      } else if (typeof patch.done === "boolean") {
+        if (patch.done) nextStatus = doneCol;
+        else if (nextStatus === doneCol || !isValidKanbanCol(nextStatus)) nextStatus = defaultCol;
+      }
+
       const next = {
-        done: typeof patch.done === "boolean" ? patch.done : prev.done,
+        done: nextDone,
+        status: nextStatus,
         pic: typeof patch.pic === "string" ? patch.pic : prev.pic,
         note: typeof patch.note === "string" ? patch.note : prev.note,
         by: getUserName(),
@@ -701,7 +939,14 @@
         const res = await fetch("/api/task", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ taskKey, done: next.done, pic: next.pic, note: next.note, by: next.by })
+          body: JSON.stringify({
+            taskKey,
+            done: next.done,
+            status: next.status,
+            pic: next.pic,
+            note: next.note,
+            by: next.by
+          })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
@@ -711,6 +956,24 @@
       } catch (e) {
         setSyncStatus("err", T.saveCached);
       }
+    }
+
+    async function moveItemToStatus(itemId, nextStatus) {
+      if (!isValidKanbanCol(nextStatus)) return;
+      const item = CONFIG.items.find(x => x.id === itemId);
+      if (!item) return;
+      const steps = item.assignments && item.assignments.length
+        ? item.assignments
+        : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
+      await Promise.all(steps.map((step, idx) =>
+        saveTask(makeTaskKey(item.id, step.ownerId, idx), { status: nextStatus }, true)
+      ));
+      render();
+    }
+
+    async function moveTaskToStatus(taskKey, nextStatus) {
+      if (!isValidKanbanCol(nextStatus)) return;
+      await saveTask(taskKey, { status: nextStatus });
     }
 
     async function toggleWholeItem(itemId, ownerFilter, targetDone) {
@@ -766,7 +1029,7 @@
           : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
         steps.forEach((step, idx) => {
           const key = makeTaskKey(item.id, step.ownerId, idx);
-          const rec = state.records[key] || { done: false, pic: "", note: "", by: "", at: "" };
+          const rec = getTaskRecord(item, step, idx);
           all.push({ item, step, idx, key, rec });
         });
       }
@@ -790,9 +1053,9 @@
     function matchesFilters(item) {
       const q = state.search.trim().toLowerCase();
       const steps = item.assignments || [];
-      const keys = steps.map((s, idx) => makeTaskKey(item.id, s.ownerId, idx));
-      const doneCount = keys.filter(k => state.records[k]?.done).length;
-      const allDone = keys.length > 0 && doneCount === keys.length;
+      const recs = steps.map((s, idx) => getTaskRecord(item, s, idx));
+      const doneCount = recs.filter(r => r.done).length;
+      const allDone = recs.length > 0 && doneCount === recs.length;
 
       if (state.filter === "open" && allDone) return false;
       if (state.filter === "done" && !allDone) return false;
@@ -807,7 +1070,7 @@
         item.code, item.title, item.notes, item.deadline, item.format,
         ...(item.tags || []),
         ...steps.map(s => s.action + " " + getOwnerById(s.ownerId).name),
-        ...keys.map(k => (state.records[k]?.pic || "") + " " + (state.records[k]?.note || ""))
+        ...recs.map(r => (r.pic || "") + " " + (r.note || ""))
       ].join(" ").toLowerCase();
       return hay.includes(q);
     }
@@ -837,7 +1100,7 @@
       const totalItems = CONFIG.items.length;
       const completedItems = CONFIG.items.filter(item => {
         const steps = item.assignments || [];
-        return steps.length > 0 && steps.every((s, i) => state.records[makeTaskKey(item.id, s.ownerId, i)]?.done);
+        return steps.length > 0 && steps.every((s, i) => getTaskRecord(item, s, i).done);
       }).length;
 
       const linkedCount = CONFIG.items.filter(item =>
@@ -846,6 +1109,7 @@
 
       document.getElementById("pillOwner").textContent = `${doneTasks}/${totalTasks}`;
       document.getElementById("pillCategory").textContent = `${completedItems}/${totalItems}`;
+      document.getElementById("pillKanban").textContent = String(totalItems);
       document.getElementById("pillGantt").textContent = String((CONFIG.timelines || []).length);
 
       document.getElementById("metricsRow").innerHTML = `
@@ -878,7 +1142,7 @@
         .filter(x => !filterOwnerId || x.step.ownerId === filterOwnerId);
       if (!steps.length) return "";
 
-      const allDone = steps.every(x => state.records[makeTaskKey(item.id, x.step.ownerId, x.idx)]?.done);
+      const allDone = steps.every(x => getTaskRecord(item, x.step, x.idx).done);
       const slots = getItemLinkSlots(item);
 
       const urgencyBadge = item.urgency === "urgent"
@@ -922,7 +1186,7 @@
           <div class="subtask-list">
             ${steps.map(({ step, idx }) => {
               const key = makeTaskKey(item.id, step.ownerId, idx);
-              const rec = state.records[key] || { done: false, pic: "", note: "", by: "", at: "" };
+              const rec = getTaskRecord(item, step, idx);
               const owner = getOwnerById(step.ownerId);
               const audit = rec.by && rec.at
                 ? `${escapeHtml(T.updatedBy)} ${escapeHtml(rec.by)} ${escapeHtml(T.updatedAt)} ${new Date(rec.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
@@ -960,7 +1224,7 @@
           (item.assignments || []).forEach((a, idx) => {
             if (a.ownerId === owner.id) {
               total++;
-              if (state.records[makeTaskKey(item.id, a.ownerId, idx)]?.done) done++;
+              if (getTaskRecord(item, a, idx).done) done++;
             }
           });
         });
@@ -1004,7 +1268,7 @@
         items.forEach(item => {
           (item.assignments || []).forEach((a, idx) => {
             total++;
-            if (state.records[makeTaskKey(item.id, a.ownerId, idx)]?.done) done++;
+            if (getTaskRecord(item, a, idx).done) done++;
           });
         });
 
@@ -1029,6 +1293,160 @@
 
       updateOutline(T.outlinePhases, outline, true);
       document.getElementById("contentArea").innerHTML = sections.join("") || `<div class="section-card"><div class="section-body">${escapeHtml(T.noTasks)}</div></div>`;
+    }
+
+    function renderKanban() {
+      const cols = getKanbanColumns();
+      const doneCol = getDoneColumnId();
+      const filteredItems = CONFIG.items.filter(matchesFilters);
+      const cardsByCol = {};
+      cols.forEach(c => { cardsByCol[c.id] = []; });
+
+      if (state.kanbanMode === "tasks") {
+        for (const item of filteredItems) {
+          const steps = item.assignments && item.assignments.length
+            ? item.assignments
+            : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
+          steps.forEach((step, idx) => {
+            const key = makeTaskKey(item.id, step.ownerId, idx);
+            const rec = getTaskRecord(item, step, idx);
+            const colId = cardsByCol[rec.status] ? rec.status : cols[0].id;
+            const owner = getOwnerById(step.ownerId);
+            cardsByCol[colId].push({
+              kind: "task",
+              id: key,
+              colId,
+              done: rec.done,
+              code: item.code || item.id,
+              title: step.action,
+              subtitle: item.title !== step.action ? item.title : "",
+              urgency: item.urgency || "",
+              deadline: item.deadline || "",
+              owners: [owner.shortName || owner.name],
+              pic: rec.pic || "",
+              note: rec.note || "",
+              tags: item.tags || [],
+              progress: "",
+              slots: getItemLinkSlots(item),
+              itemId: item.id
+            });
+          });
+        }
+      } else {
+        for (const item of filteredItems) {
+          const steps = item.assignments && item.assignments.length
+            ? item.assignments
+            : [{ ownerId: CONFIG.owners[0]?.id || "team", action: item.title }];
+          const recs = steps.map((step, idx) => getTaskRecord(item, step, idx));
+          const doneCount = recs.filter(r => r.done).length;
+          const colId = resolveItemStatus(item);
+          const targetCol = cardsByCol[colId] ? colId : cols[0].id;
+          const ownerNames = Array.from(new Set(steps.map(s => {
+            const o = getOwnerById(s.ownerId);
+            return o.shortName || o.name;
+          })));
+          const firstNote = recs.map(r => r.note).find(Boolean) || "";
+          const firstPic = recs.map(r => r.pic).find(Boolean) || "";
+          cardsByCol[targetCol].push({
+            kind: "item",
+            id: item.id,
+            colId: targetCol,
+            done: targetCol === doneCol,
+            code: item.code || item.id,
+            title: item.title,
+            subtitle: item.notes || "",
+            urgency: item.urgency || "",
+            deadline: item.deadline || "",
+            owners: ownerNames,
+            pic: firstPic,
+            note: firstNote,
+            tags: item.tags || [],
+            progress: steps.length > 1 ? `${doneCount}/${steps.length} ${T.kanbanSubtasksLabel}` : "",
+            slots: getItemLinkSlots(item),
+            itemId: item.id
+          });
+        }
+      }
+
+      const quickNav = document.getElementById("quickNav");
+      quickNav.innerHTML = cols.map(col => `
+        <a class="quick-pill ${col.isDone ? "done" : ""}" href="#kanban-col-${escapeHtml(col.id)}">
+          <span>${escapeHtml(col.label)}</span>
+          <span>${cardsByCol[col.id].length}</span>
+        </a>
+      `).join("");
+
+      const boardHtml = `
+        <div class="kanban-toolbar">
+          <div class="kanban-mode-switch">
+            <button class="chip-btn ${state.kanbanMode === "items" ? "active" : ""}" type="button" data-kanban-mode="items">${escapeHtml(T.kanbanGroupItems)}</button>
+            <button class="chip-btn ${state.kanbanMode === "tasks" ? "active" : ""}" type="button" data-kanban-mode="tasks">${escapeHtml(T.kanbanGroupTasks)}</button>
+          </div>
+          <span class="kanban-hint">${escapeHtml(T.kanbanDragHint)}</span>
+        </div>
+        <div class="kanban-board">
+          ${cols.map(col => {
+            const cards = cardsByCol[col.id];
+            const toneClass = col.tone ? "tone-" + col.tone : "";
+            return `
+              <section class="kanban-col" id="kanban-col-${escapeHtml(col.id)}" data-kanban-col="${escapeHtml(col.id)}">
+                <div class="kanban-col-head ${escapeHtml(toneClass)}">
+                  <span class="kanban-col-title">
+                    <span class="kanban-col-dot ${escapeHtml(toneClass)}"></span>
+                    <span>${escapeHtml(col.label)}</span>
+                  </span>
+                  <span class="kanban-col-count">${cards.length}</span>
+                </div>
+                <div class="kanban-col-body">
+                  ${cards.length ? cards.map(card => {
+                    const urgencyBadge = card.urgency === "urgent"
+                      ? `<span class="badge urgent">${escapeHtml(T.urgent)}</span>`
+                      : card.urgency === "soon"
+                      ? `<span class="badge soon">${escapeHtml(T.soon)}</span>`
+                      : "";
+                    const dueBadge = card.deadline
+                      ? `<span class="badge info">${escapeHtml(T.duePrefix)} ${escapeHtml(card.deadline)}</span>`
+                      : "";
+                    const progBadge = card.progress
+                      ? `<span class="badge ${card.done ? "done" : ""}">${escapeHtml(card.progress)}</span>`
+                      : "";
+                    const activeLinks = card.slots.map(s => resolveLinkSlot(s)).filter(r => Boolean(r.url));
+                    return `
+                      <article class="kanban-card ${card.done ? "done-card" : ""}" draggable="true" data-kanban-kind="${escapeHtml(card.kind)}" data-kanban-id="${escapeHtml(card.id)}">
+                        <div class="kanban-card-top">
+                          <span class="code-tag">${escapeHtml(card.code)}</span>
+                          ${urgencyBadge}${dueBadge}${progBadge}
+                        </div>
+                        <div class="kanban-card-title">${escapeHtml(card.title)}</div>
+                        ${card.subtitle ? `<div class="kanban-card-sub">${escapeHtml(card.subtitle)}</div>` : ""}
+                        <div class="kanban-card-meta">
+                          ${card.owners.map(o => `<span class="badge">${escapeHtml(o)}</span>`).join("")}
+                          ${card.pic ? `<span class="badge info">PIC: ${escapeHtml(card.pic)}</span>` : ""}
+                          ${card.tags.map(tag => `<span class="badge">${escapeHtml(tag)}</span>`).join("")}
+                        </div>
+                        ${card.note ? `<div class="kanban-card-note">${escapeHtml(card.note)}</div>` : ""}
+                        ${activeLinks.length ? `
+                          <div class="item-links" style="margin-top:7px;">
+                            ${activeLinks.map(lk => `<a class="doc-link ${lk.isFinal ? "final" : ""}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${lk.isFinal ? escapeHtml(T.finalTag) : ""}${escapeHtml(lk.label)}</a>`).join("")}
+                          </div>
+                        ` : ""}
+                        <div class="kanban-card-foot">
+                          <select class="kanban-move-select" aria-label="${escapeHtml(T.kanbanMoveTo)}" data-kanban-move-kind="${escapeHtml(card.kind)}" data-kanban-move-id="${escapeHtml(card.id)}">
+                            ${cols.map(opt => `<option value="${escapeHtml(opt.id)}" ${opt.id === card.colId ? "selected" : ""}>${escapeHtml(opt.label)}</option>`).join("")}
+                          </select>
+                          ${!card.done ? `<button class="btn btn-sm" type="button" data-kanban-done-kind="${escapeHtml(card.kind)}" data-kanban-done-id="${escapeHtml(card.id)}">${escapeHtml(T.kanbanMarkDone)}</button>` : ""}
+                        </div>
+                      </article>
+                    `;
+                  }).join("") : `<div class="kanban-empty">${escapeHtml(T.kanbanEmptyCol)}</div>`}
+                </div>
+              </section>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.getElementById("contentArea").innerHTML = boardHtml;
     }
 
     function renderGantt() {
@@ -1130,7 +1548,7 @@
         CONFIG.items.forEach(item => {
           (item.assignments || []).forEach((a, idx) => {
             if (a.ownerId !== ownerId) return;
-            const rec = state.records[makeTaskKey(item.id, a.ownerId, idx)] || {};
+            const rec = getTaskRecord(item, a, idx);
             const mark = rec.done ? "[DONE]" : "[OPEN]";
             const pic = rec.pic ? ` (PIC: ${rec.pic})` : "";
             const note = rec.note ? ` - ${rec.note}` : "";
@@ -1208,6 +1626,7 @@
       document.getElementById("userNameInput").placeholder = T.namePlaceholder;
       document.getElementById("tabOwnerText").textContent = T.tabOwner;
       document.getElementById("tabCategoryText").textContent = T.tabCategory;
+      document.getElementById("tabKanbanText").textContent = T.tabKanban;
       document.getElementById("tabGanttText").textContent = T.tabGantt;
       document.getElementById("searchInput").placeholder = T.searchPlaceholder;
       document.getElementById("btnBackTop").textContent = T.backTop;
@@ -1230,6 +1649,12 @@
           saveTask(t.dataset.taskPic, { pic: t.value });
         } else if (t.dataset.taskNote) {
           saveTask(t.dataset.taskNote, { note: t.value });
+        } else if (t.dataset.kanbanMoveKind && t.dataset.kanbanMoveId) {
+          if (t.dataset.kanbanMoveKind === "item") {
+            moveItemToStatus(t.dataset.kanbanMoveId, t.value);
+          } else {
+            moveTaskToStatus(t.dataset.kanbanMoveId, t.value);
+          }
         }
       };
       area.onclick = (e) => {
@@ -1243,7 +1668,57 @@
           navigator.clipboard?.writeText(buildSummaryText(btn.dataset.copyOwner))
             .then(() => showToast(T.toastCopiedOwner))
             .catch(() => showToast(T.toastClipboardBlocked));
+        } else if (btn.dataset.kanbanMode) {
+          state.kanbanMode = btn.dataset.kanbanMode;
+          render();
+        } else if (btn.dataset.kanbanDoneKind && btn.dataset.kanbanDoneId) {
+          const doneCol = getDoneColumnId();
+          if (btn.dataset.kanbanDoneKind === "item") {
+            moveItemToStatus(btn.dataset.kanbanDoneId, doneCol);
+          } else {
+            moveTaskToStatus(btn.dataset.kanbanDoneId, doneCol);
+          }
         }
+      };
+
+      area.ondragstart = (e) => {
+        const card = e.target.closest(".kanban-card");
+        if (!card) return;
+        state.dragging = { kind: card.dataset.kanbanKind, id: card.dataset.kanbanId };
+        card.classList.add("dragging");
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", card.dataset.kanbanId || "");
+        }
+      };
+      area.ondragend = (e) => {
+        const card = e.target.closest(".kanban-card");
+        if (card) card.classList.remove("dragging");
+        state.dragging = null;
+        area.querySelectorAll(".kanban-col.drag-over").forEach(el => el.classList.remove("drag-over"));
+      };
+      area.ondragover = (e) => {
+        const col = e.target.closest(".kanban-col");
+        if (!col || !state.dragging) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        col.classList.add("drag-over");
+      };
+      area.ondragleave = (e) => {
+        const col = e.target.closest(".kanban-col");
+        if (!col) return;
+        if (!col.contains(e.relatedTarget)) col.classList.remove("drag-over");
+      };
+      area.ondrop = (e) => {
+        const col = e.target.closest(".kanban-col");
+        if (!col || !state.dragging) return;
+        e.preventDefault();
+        col.classList.remove("drag-over");
+        const nextStatus = col.dataset.kanbanCol;
+        const dragged = state.dragging;
+        state.dragging = null;
+        if (dragged.kind === "item") moveItemToStatus(dragged.id, nextStatus);
+        else moveTaskToStatus(dragged.id, nextStatus);
       };
 
       document.getElementById("filterChipBar").onclick = (e) => {
@@ -1257,8 +1732,10 @@
 
     function render() {
       renderMetrics();
+      document.getElementById("mainLayout").classList.toggle("kanban-mode", state.activeTab === "kanban");
       if (state.activeTab === "owner") renderByOwner();
       else if (state.activeTab === "category") renderByCategory();
+      else if (state.activeTab === "kanban") renderKanban();
       else renderGantt();
       updateActiveOutlineOnScroll();
     }
@@ -1280,6 +1757,7 @@
 
       document.getElementById("tabOwner").onclick = () => switchTab("owner");
       document.getElementById("tabCategory").onclick = () => switchTab("category");
+      document.getElementById("tabKanban").onclick = () => switchTab("kanban");
       document.getElementById("tabGantt").onclick = () => switchTab("gantt");
       document.getElementById("btnBackTop").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
       document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; render(); };
@@ -1352,6 +1830,7 @@
       state.activeTab = tab;
       document.getElementById("tabOwner").classList.toggle("active", tab === "owner");
       document.getElementById("tabCategory").classList.toggle("active", tab === "category");
+      document.getElementById("tabKanban").classList.toggle("active", tab === "kanban");
       document.getElementById("tabGantt").classList.toggle("active", tab === "gantt");
       render();
     }

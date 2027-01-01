@@ -75,7 +75,8 @@ if grep -q '</script><script>alert(1)' "$tmp_dir/id.html"; then
 fi
 grep -q '<html lang="id">' "$tmp_dir/id.html"
 grep -q 'Salin untuk WA' "$tmp_dir/id.html"
-assert_ok "Indonesian config builds safely with i18n and </script> escaping"
+grep -q 'Papan Kanban' "$tmp_dir/id.html"
+assert_ok "Indonesian config builds safely with i18n, Kanban labels, and </script> escaping"
 
 # 4. Generated inline JS passes node --check
 python3 - "$tmp_dir/id.html" "$tmp_dir/extracted.js" <<'PY'
@@ -94,20 +95,23 @@ for f in public/index.html functions/api/[[path]].js schema.sql wrangler.toml pa
   test -f "$tmp_dir/cf/$f"
 done
 grep -q 'const USE_CLOUD_API = true;' "$tmp_dir/cf/public/index.html"
+grep -q 'id="tabKanban"' "$tmp_dir/cf/public/index.html"
+grep -q 'status TEXT NOT NULL DEFAULT' "$tmp_dir/cf/schema.sql"
+grep -q 'ALTER TABLE checklist_tasks ADD COLUMN status' "$tmp_dir/cf/functions/api/[[path]].js"
 grep -q 'database_name = "launch-db"' "$tmp_dir/cf/wrangler.toml"
 grep -q 'database_id = "test-id-123"' "$tmp_dir/cf/wrangler.toml"
-assert_ok "Cloudflare mode generates complete Pages + D1 scaffold"
+assert_ok "Cloudflare mode generates complete Pages + D1 scaffold with Kanban status column"
 
 # 6. Cloudflare Pages Function passes ESM syntax check
 node --input-type=module --check < "$tmp_dir/cf/functions/api/[[path]].js"
 assert_ok "Cloudflare Pages Function passes ESM syntax check"
 
-# 7. --from-markdown imports Markdown checklist checkboxes with @Owner, [due:], #tag, URL
+# 7. --from-markdown imports Markdown checklist checkboxes with @Owner, [due:], #tag, URL, and Kanban statuses
 cat > "$tmp_dir/tasks.md" <<'MD'
 # Sprint Board
 
 ## Phase A: Build
-- [ ] Ship API endpoint @Backend [due: Jan 20] #urgent https://example.com/api
+- [ ] Ship API endpoint @Backend [due: Jan 20] #urgent #in-progress https://example.com/api
 - [x] Write rollout guide @Docs [due: Jan 21] #release
 MD
 
@@ -117,9 +121,11 @@ test -f "$tmp_dir/from-md.html"
 grep -q '"slug": "tasks"' "$tmp_dir/from-md.json"
 grep -q '"Backend"' "$tmp_dir/from-md.json"
 grep -q '"urgency": "urgent"' "$tmp_dir/from-md.json"
-assert_ok "--from-markdown imports checkboxes with owners, due dates, tags, and links"
+grep -q '"status": "in_progress"' "$tmp_dir/from-md.json"
+grep -q '"status": "done"' "$tmp_dir/from-md.json"
+assert_ok "--from-markdown imports checkboxes with owners, due dates, tags, links, and Kanban statuses"
 
-# 8. --from-markdown imports YAML frontmatter STATUS.md tasks
+# 8. --from-markdown imports YAML frontmatter STATUS.md tasks with Kanban status mapping
 cat > "$tmp_dir/STATUS.md" <<'MD'
 ---
 project: demo-tracker
@@ -140,7 +146,9 @@ python3 "$builder" --from-markdown "$tmp_dir/STATUS.md" --lang id --dump-config 
 grep -q '"slug": "demo-tracker"' "$tmp_dir/from-status.json"
 grep -q '"Draft architecture spec"' "$tmp_dir/from-status.json"
 grep -q '"urgency": "urgent"' "$tmp_dir/from-status.json"
-assert_ok "--from-markdown imports YAML-frontmatter STATUS.md tasks"
+grep -q '"status": "done"' "$tmp_dir/from-status.json"
+grep -q '"status": "blocked"' "$tmp_dir/from-status.json"
+assert_ok "--from-markdown imports YAML-frontmatter STATUS.md tasks with Kanban status mapping"
 
 # 9. Reject broken owner reference
 sed 's/"ownerId": "tim-b"/"ownerId": "missing_owner"/' "$tmp_dir/id-project.json" > "$tmp_dir/bad_owner.json"
@@ -166,7 +174,50 @@ if python3 "$builder" --config "$tmp_dir/bad_slug.json" --check 2>/dev/null; the
 fi
 assert_ok "Validator rejects non-kebab-case slug"
 
-# 12. Public hygiene check (no hardcoded personal workspace paths or private project strings)
+# 12. Custom Kanban columns validation (accept valid, reject unknown item status)
+cat > "$tmp_dir/custom-kanban.json" <<'JSON'
+{
+  "project": {
+    "slug": "custom-board",
+    "title": "Custom Kanban Board",
+    "lang": "en",
+    "kanbanColumns": [
+      { "id": "backlog", "label": "Backlog", "tone": "slate" },
+      { "id": "review", "label": "In Review", "tone": "amber" },
+      { "id": "shipped", "label": "Shipped", "tone": "green", "isDone": true }
+    ]
+  },
+  "owners": [{ "id": "eng", "name": "Engineering" }],
+  "categories": [{ "id": "core", "title": "Core" }],
+  "items": [
+    {
+      "id": "K1",
+      "category": "core",
+      "title": "Review release checklist",
+      "status": "review",
+      "assignments": [{ "ownerId": "eng", "action": "Complete review", "status": "review" }]
+    }
+  ]
+}
+JSON
+
+python3 "$builder" --config "$tmp_dir/custom-kanban.json" --mode local --out "$tmp_dir/custom-kanban.html" >/dev/null
+grep -q '"In Review"' "$tmp_dir/custom-kanban.html"
+assert_ok "Custom project.kanbanColumns builds cleanly"
+
+sed 's/"status": "review"/"status": "nonexistent_col"/g' "$tmp_dir/custom-kanban.json" > "$tmp_dir/bad-status.json"
+if python3 "$builder" --config "$tmp_dir/bad-status.json" --check 2>/dev/null; then
+  echo "FAIL: expected validation failure for invalid Kanban status" >&2
+  exit 1
+fi
+assert_ok "Validator rejects unknown Kanban column status"
+
+# 14. SKILL.md documents Kanban board and adaptive humanizer pass
+grep -q 'Kanban Board' "$repo_dir/skills/checklist/SKILL.md"
+grep -q '/humanizer' "$repo_dir/skills/checklist/SKILL.md"
+assert_ok "SKILL.md documents Kanban board and /humanizer natural-prose pass"
+
+# 15. Public hygiene check (no hardcoded personal workspace paths or private project strings)
 if grep -rnE 'WiraOS|/Users/|IURC|Kemdiktisaintek' "$repo_dir/skills" "$repo_dir/examples" "$repo_dir/README.md" "$repo_dir/install.sh"; then
   echo "FAIL: private workspace strings leaked into public skill files" >&2
   exit 1

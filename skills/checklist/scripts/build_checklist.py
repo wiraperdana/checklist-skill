@@ -15,6 +15,20 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = SKILL_ROOT / "templates"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+KANBAN_COL_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+DEFAULT_KANBAN_IDS = ("todo", "in_progress", "blocked", "done")
+VALID_KANBAN_TONES = {"", "slate", "navy", "teal", "amber", "rose", "green"}
+
+
+def map_status_to_kanban(raw_status: str) -> str:
+    s = str(raw_status or "").strip().lower().replace("-", "_").replace(" ", "_")
+    if s in ("done", "complete", "completed", "closed"):
+        return "done"
+    if s in ("blocked", "waiting", "on_hold", "blocker"):
+        return "blocked"
+    if s in ("in_progress", "doing", "active", "wip", "review"):
+        return "in_progress"
+    return "todo"
 
 
 def slugify(text: str, fallback: str = "project-checklist") -> str:
@@ -50,6 +64,29 @@ def validate_config(cfg: dict) -> None:
     for idx, dl in enumerate(project.get("deadlines", [])):
         if not isinstance(dl, dict) or not str(dl.get("iso", "")).strip():
             raise ValueError(f"project.deadlines[{idx}].iso is required.")
+
+    kanban_columns = project.get("kanbanColumns")
+    valid_kanban_ids = set(DEFAULT_KANBAN_IDS)
+    if kanban_columns is not None:
+        if not isinstance(kanban_columns, list) or not kanban_columns:
+            raise ValueError("project.kanbanColumns must be a non-empty list when provided.")
+        valid_kanban_ids = set()
+        for idx, col in enumerate(kanban_columns):
+            if not isinstance(col, dict):
+                raise ValueError(f"project.kanbanColumns[{idx}] must be an object.")
+            col_id = str(col.get("id", "")).strip()
+            if not KANBAN_COL_RE.match(col_id) or col_id in valid_kanban_ids:
+                raise ValueError(
+                    f"project.kanbanColumns[{idx}].id must be a unique slug (a-z, 0-9, '-', '_')."
+                )
+            if not str(col.get("label", "")).strip():
+                raise ValueError(f"project.kanbanColumns[{idx}].label is required.")
+            tone = str(col.get("tone", "")).strip()
+            if tone not in VALID_KANBAN_TONES:
+                raise ValueError(
+                    f"project.kanbanColumns[{idx}].tone {tone!r} is not supported."
+                )
+            valid_kanban_ids.add(col_id)
 
     owners = cfg.get("owners")
     if not isinstance(owners, list) or not owners:
@@ -104,6 +141,12 @@ def validate_config(cfg: dict) -> None:
                 link_ids.add(lid)
                 validate_url(str(lk.get("url", "")), f"items[{idx}].links[{j}].url")
 
+        item_status = str(item.get("status", "")).strip()
+        if item_status and item_status not in valid_kanban_ids:
+            raise ValueError(
+                f"items[{idx}].status {item_status!r} is not a valid Kanban column id."
+            )
+
         assignments = item.get("assignments")
         if not isinstance(assignments, list) or not assignments:
             raise ValueError(f"items[{idx}].assignments must be a non-empty list.")
@@ -114,6 +157,11 @@ def validate_config(cfg: dict) -> None:
                 )
             if not str(step.get("action", "")).strip():
                 raise ValueError(f"items[{idx}].assignments[{j}].action is required.")
+            step_status = str(step.get("status", "")).strip()
+            if step_status and step_status not in valid_kanban_ids:
+                raise ValueError(
+                    f"items[{idx}].assignments[{j}].status {step_status!r} is not a valid Kanban column id."
+                )
         item_ids.add(iid)
 
 
@@ -195,13 +243,15 @@ def parse_markdown_to_config(md_path: Path, lang: str = "en", slug_override: str
             tid = task.get("id") or f"T{idx}"
             ttitle = task.get("title") or tid
             status = task.get("status", "open").lower()
+            kanban_status = map_status_to_kanban(status)
             urgency = "urgent" if status in ("blocked", "in_progress") else ""
             item = {
                 "id": tid,
                 "code": tid,
                 "category": cat_id,
                 "title": ttitle,
-                "assignments": [{"ownerId": owner_id, "action": ttitle}],
+                "status": kanban_status,
+                "assignments": [{"ownerId": owner_id, "action": ttitle, "status": kanban_status}],
             }
             if urgency:
                 item["urgency"] = urgency
@@ -236,7 +286,17 @@ def parse_markdown_to_config(md_path: Path, lang: str = "en", slug_override: str
             link_url = url_match.group(1) if url_match else ""
 
             tags = re.findall(r"#([A-Za-z0-9_-]+)", raw_text)
-            urgency = "urgent" if any(t.lower() in ("urgent", "p1", "blocker") for t in tags) else ""
+            lower_tags = {t.lower() for t in tags}
+            urgency = "urgent" if any(t in ("urgent", "p1", "blocker") for t in lower_tags) else ""
+            is_checked = m_chk.group(1).lower() == "x"
+            if is_checked:
+                kanban_status = "done"
+            elif any(t in ("blocked", "blocker", "waiting") for t in lower_tags):
+                kanban_status = "blocked"
+            elif any(t in ("in-progress", "in_progress", "doing", "wip") for t in lower_tags):
+                kanban_status = "in_progress"
+            else:
+                kanban_status = "todo"
 
             clean_title = re.sub(r"@([A-Za-z0-9_.-]+)", "", raw_text)
             clean_title = re.sub(r"\[due:\s*[^\]]+\]", "", clean_title, flags=re.I)
@@ -253,7 +313,8 @@ def parse_markdown_to_config(md_path: Path, lang: str = "en", slug_override: str
                 "code": tid,
                 "category": current_cat,
                 "title": clean_title,
-                "assignments": [{"ownerId": owner_id, "action": clean_title}],
+                "status": kanban_status,
+                "assignments": [{"ownerId": owner_id, "action": clean_title, "status": kanban_status}],
             }
             if deadline:
                 item["deadline"] = deadline

@@ -58,6 +58,7 @@
       "code": "R1",
       "category": "release-gates",
       "title": "Production readiness & rollback drill",
+      "status": "in_progress",
       "urgency": "urgent",
       "deadline": "Sep 25, 2027",
       "format": "Runbook + Sign-off",
@@ -68,8 +69,8 @@
         { "id": "qa", "label": "QA Sign-off Sheet", "url": "https://example.com/qa-sheet" }
       ],
       "assignments": [
-        { "ownerId": "eng", "action": "Run staging migration and rollback drill" },
-        { "ownerId": "ops", "action": "Approve incident response escalation list" }
+        { "ownerId": "eng", "action": "Run staging migration and rollback drill", "status": "done" },
+        { "ownerId": "ops", "action": "Approve incident response escalation list", "status": "in_progress" }
       ]
     },
     {
@@ -77,6 +78,7 @@
       "code": "R2",
       "category": "release-gates",
       "title": "Privacy notice & compliance sign-off",
+      "status": "blocked",
       "urgency": "urgent",
       "deadline": "Sep 26, 2027",
       "format": "Signed PDF",
@@ -93,6 +95,7 @@
       "code": "M1",
       "category": "go-to-market",
       "title": "Release notes & customer rollout email",
+      "status": "todo",
       "urgency": "soon",
       "deadline": "Sep 29, 2027",
       "format": "Markdown + Email",

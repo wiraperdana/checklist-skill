@@ -4,17 +4,18 @@ An agent skill (`/checklist`) that turns any project plan, proposal, `STATUS.md`
 
 ## Features
 
-- **Dual workspace views with live counters:** Switch between **By Owner / PIC** and **By Phase / Category**, complete with quick jump pills, sticky scroll-spy outline, and a back-to-top button.
+- **Four workspace views with live counters:** Switch between **By Owner / PIC**, **By Phase / Category**, **Kanban Board**, and **Timeline & Gantt**, with quick jump pills, a sticky scroll-spy outline, and a back-to-top button.
+- **Interactive Kanban board:** Track work across four default columns (`To Do`, `In Progress`, `Blocked`, `Done`) or custom `project.kanbanColumns`. Move cards with drag-and-drop or column dropdowns, switch between Deliverable and Action Item cards, and stay synced with checkboxes and D1.
 - **Filter chips and instant search:** Filter by All, Pending, Completed, Urgent, or custom item `tags`, plus live keyword search across codes, tasks, PIC names, and notes.
 - **Actionable task controls:** Per-task checkboxes, one-click bulk toggle per deliverable, inline PIC and blocker/status notes, and updater/timestamp audit trails.
-- **Multi-link document tracker:** Attach multiple template/deliverable URLs per card, mark final/signed artifacts, and revert overrides back to default template links.
-- **Gantt timelines and countdowns:** Render one or more visual milestone Gantt tables alongside live countdown badges.
-- **Bilingual UI (`en` and `id`):** Switch interface language automatically via `project.lang` (with optional `project.uiLabels` overrides).
+- **Multi-link document tracker:** Attach multiple template or deliverable URLs per card, mark final/signed artifacts, and revert overrides back to default template links.
+- **Gantt timelines and countdowns:** Render one or more milestone Gantt tables alongside live countdown badges.
+- **Bilingual UI (`en` and `id`) and natural-prose pass:** Switch interface language via `project.lang` (with optional `project.uiLabels` overrides), and run an automatic natural-prose review (`/humanizer` when installed for English, equivalent direct-writing pass for Indonesian) on drafted copy while keeping codes, dates, PIC names, and URLs intact.
 - **One-click reporting & portability:** Copy full or per-owner progress summaries for chat/WhatsApp, print cleanly to PDF, or export/import JSON snapshots.
-- **Markdown & `STATUS.md` importer:** Convert existing Markdown checklists (`- [ ] ... @Owner [due: ...] #tag`) or YAML-frontmatter `STATUS.md` files straight into a web board.
+- **Markdown & `STATUS.md` importer:** Convert existing Markdown checklists (`- [ ]` / `- [x] ... @Owner [due: ...] #tag`) or YAML-frontmatter `STATUS.md` files straight into a web board with initial Kanban statuses.
 - **Two deployment modes:**
   - **Local Mode (`--mode local`):** Single self-contained `.html` file backed by `localStorage` + JSON export/import.
-  - **Collaborative Mode (`--mode cloudflare`):** Full Cloudflare Pages + Functions + D1 SQLite project (`checklist_tasks` and `checklist_doc_links`) with 20-second auto-sync, offline cache fallback, and secret-protected reset (`env.RESET_KEY`).
+  - **Collaborative Mode (`--mode cloudflare`):** Full Cloudflare Pages + Functions + D1 SQLite project (`checklist_tasks` with Kanban `status` migration and `checklist_doc_links`) with 20-second auto-sync, offline cache fallback, and secret-protected reset (`env.RESET_KEY`).
 
 ## Install
 

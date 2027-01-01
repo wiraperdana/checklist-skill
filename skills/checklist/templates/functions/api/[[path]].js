@@ -16,17 +16,37 @@ function isValidHttpUrl(str) {
   }
 }
 
+function normalizeTaskStatus(rawStatus, done) {
+  const cleaned = typeof rawStatus === "string"
+    ? rawStatus.trim().toLowerCase().slice(0, 32)
+    : "";
+  const validStatus = /^[a-z0-9][a-z0-9_-]{0,31}$/.test(cleaned) ? cleaned : "";
+  if (done || validStatus === "done") {
+    return { done: 1, status: validStatus || "done" };
+  }
+  return { done: 0, status: validStatus };
+}
+
 async function ensureTables(db) {
   await db.prepare(
     `CREATE TABLE IF NOT EXISTS checklist_tasks (
       task_key TEXT PRIMARY KEY,
       done INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT '',
       pic TEXT NOT NULL DEFAULT '',
       note TEXT NOT NULL DEFAULT '',
       updated_by TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL DEFAULT ''
     )`
   ).run();
+
+  try {
+    await db.prepare(
+      "ALTER TABLE checklist_tasks ADD COLUMN status TEXT NOT NULL DEFAULT ''"
+    ).run();
+  } catch (e) {
+    // Column already exists on migrated databases.
+  }
 
   await db.prepare(
     `CREATE TABLE IF NOT EXISTS checklist_doc_links (
@@ -53,7 +73,7 @@ export async function onRequest(context) {
       await ensureTables(env.DB);
 
       const { results: taskRows } = await env.DB.prepare(
-        "SELECT task_key, done, pic, note, updated_by, updated_at FROM checklist_tasks"
+        "SELECT task_key, done, status, pic, note, updated_by, updated_at FROM checklist_tasks"
       ).all();
 
       const { results: linkRows } = await env.DB.prepare(
@@ -62,8 +82,11 @@ export async function onRequest(context) {
 
       const records = {};
       for (const row of taskRows || []) {
+        const isDone = Boolean(row.done);
+        const status = row.status || (isDone ? "done" : "");
         records[row.task_key] = {
-          done: Boolean(row.done),
+          done: isDone,
+          status,
           pic: row.pic || "",
           note: row.note || "",
           by: row.updated_by || "",
@@ -99,7 +122,9 @@ export async function onRequest(context) {
         return jsonResponse({ ok: false, error: "Invalid task key." }, 400);
       }
 
-      const done = body.done ? 1 : 0;
+      const normalized = normalizeTaskStatus(body.status, Boolean(body.done));
+      const done = normalized.done;
+      const status = normalized.status;
       const pic = typeof body.pic === "string" ? body.pic.trim().slice(0, 80) : "";
       const note = typeof body.note === "string" ? body.note.slice(0, 300) : "";
       const updatedBy = typeof body.by === "string" && body.by.trim()
@@ -108,22 +133,23 @@ export async function onRequest(context) {
       const updatedAt = new Date().toISOString();
 
       await env.DB.prepare(
-        `INSERT INTO checklist_tasks (task_key, done, pic, note, updated_by, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        `INSERT INTO checklist_tasks (task_key, done, status, pic, note, updated_by, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
          ON CONFLICT(task_key) DO UPDATE SET
            done = excluded.done,
+           status = excluded.status,
            pic = excluded.pic,
            note = excluded.note,
            updated_by = excluded.updated_by,
            updated_at = excluded.updated_at`
       )
-        .bind(taskKey, done, pic, note, updatedBy, updatedAt)
+        .bind(taskKey, done, status, pic, note, updatedBy, updatedAt)
         .run();
 
       return jsonResponse({
         ok: true,
         taskKey,
-        record: { done: Boolean(done), pic, note, by: updatedBy, at: updatedAt }
+        record: { done: Boolean(done), status, pic, note, by: updatedBy, at: updatedAt }
       });
     } catch (err) {
       return jsonResponse({ ok: false, error: "Failed to save task update." }, 500);
