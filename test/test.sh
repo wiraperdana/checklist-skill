@@ -75,11 +75,14 @@ if grep -q '</script><script>alert(1)' "$tmp_dir/id.html"; then
 fi
 grep -q '<html lang="id">' "$tmp_dir/id.html"
 grep -q 'Salin untuk WA' "$tmp_dir/id.html"
-grep -q 'Papan Kanban' "$tmp_dir/id.html"
+grep -q 'tabKanban: "Kanban"' "$tmp_dir/id.html"
 grep -q 'Tabel / Grid' "$tmp_dir/id.html"
 grep -q 'Layar Penuh' "$tmp_dir/id.html"
+grep -q 'Ekspor XLSX' "$tmp_dir/id.html"
+grep -q 'id="rowDetailModal"' "$tmp_dir/id.html"
+grep -q 'id="cellTooltip"' "$tmp_dir/id.html"
 grep -q 'toggle-fullscreen' "$tmp_dir/id.html"
-assert_ok "Indonesian config builds safely with i18n, Kanban, Table/Grid full-screen labels, and </script> escaping"
+assert_ok "Indonesian config builds safely with i18n, Kanban, Table/Grid detail modal, hover tooltip, XLSX export, and </script> escaping"
 
 # 4. Generated inline JS passes node --check
 python3 - "$tmp_dir/id.html" "$tmp_dir/extracted.js" <<'PY'
@@ -423,6 +426,22 @@ function makeTotp(secret) {
       throw new Error("Custom column meta did not persist");
     }
 
+    // Only custom rows can be deleted
+    const del = (taskKey) => fetch(`${baseUrl}/api/task`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", Cookie: cookiePair },
+      body: JSON.stringify({ taskKey })
+    });
+    if ((await del("R2__ops__0")).status !== 400) throw new Error("Config rows must not be deletable");
+    await fetch(`${baseUrl}/api/task`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Cookie: cookiePair },
+      body: JSON.stringify({ taskKey: "custom_x1__ops__0", note: "temporary" })
+    });
+    if ((await del("custom_x1__ops__0")).status !== 200) throw new Error("Custom row delete failed");
+    const afterDel = await (await fetch(`${baseUrl}/api/state`, { headers: { Cookie: cookiePair } })).json();
+    if (afterDel.records["custom_x1__ops__0"] || !afterDel.records["R2__ops__0"]) throw new Error("Wrong record deleted");
+
     // Logout revokes session cookie
     const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, { method: "POST", headers: { Cookie: cookiePair } });
     if (logoutRes.status !== 200) throw new Error("Expected 200 on logout");
@@ -439,6 +458,21 @@ function makeTotp(secret) {
     const totpCookie = (totpRes.headers.get("set-cookie") || "").split(";")[0];
     const totpState = await fetch(`${baseUrl}/api/state`, { headers: { Cookie: totpCookie } });
     if (totpState.status !== 200) throw new Error("Expected 200 from /api/state using TOTP session");
+
+    // TOTP needs an allowlisted email, and every 5th wrong code locks it, even for parallel guesses
+    const tryTotp = (body) => fetch(`${baseUrl}/api/auth/verify-totp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(r => r.status);
+    if (await tryTotp({ code: makeTotp(totpSecret) }) !== 403) throw new Error("TOTP without email must be rejected");
+    if (await tryTotp({ email: "intruder@evil.com", code: makeTotp(totpSecret) }) !== 403) throw new Error("TOTP with unknown email must be rejected");
+    const wrongTotp = String((Number(makeTotp(totpSecret)) + 7) % 1000000).padStart(6, "0");
+    const guesses = await Promise.all(Array.from({ length: 12 }, () => tryTotp({ email: "bob@trusted.org", code: wrongTotp })));
+    if (guesses.filter(x => x === 401).length !== 5 || guesses.filter(x => x === 429).length !== 7) {
+      throw new Error(`Expected 5 checked and 7 locked TOTP guesses, got ${guesses}`);
+    }
+    if (await tryTotp({ email: "bob@trusted.org", code: makeTotp(totpSecret) }) !== 429) throw new Error("TOTP must stay locked");
   } finally {
     child.kill("SIGTERM");
   }
@@ -517,15 +551,156 @@ if (agg(rows, dateCol, "latest") !== "2029-12-31") throw new Error("Bad latest")
 NODE
 assert_ok "Table/Grid computeAggregate passes unit tests for sum, avg, median, min, max, range, mode, pct_checked, and overdue"
 
-# 20. SKILL.md documents Table/Grid, Kanban board, private OTP/TOTP, Node hosting, and adaptive humanizer pass
-grep -q 'Kanban Board' "$repo_dir/skills/checklist/SKILL.md"
+# 20. Pure-JS XLSX generator produces valid ZIP + OOXML workbook with live formulas
+node - "$tmp_dir/sample.html" "$tmp_dir/out.xlsx" <<'NODE'
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync(process.argv[2], "utf-8");
+const m = html.match(/function formatNumericValue[\s\S]*?function exportTableXlsx/);
+if (!m) throw new Error("Could not extract XLSX builder from generated HTML");
+const snippet = m[0].replace(/function exportTableXlsx$/, "");
+
+const sandbox = {
+  CONFIG: { project: { title: "Launch Table" } },
+  state: { tableAggs: { hours: "sum", cost: "median" } },
+  T: { complete: "Complete", filterOpen: "Pending" },
+  TextEncoder,
+  Uint8Array,
+  DataView,
+  getCellValue: (row, col) => row[col.id],
+  formatCellDisplay: (v) => String(v || "")
+};
+vm.runInNewContext(
+  `${snippet}\nthis.buildTableXlsxBytes = buildTableXlsxBytes;`,
+  sandbox
+);
+
+const cols = [
+  { id: "code", label: "Code", type: "text" },
+  { id: "title", label: "Deliverable", type: "text" },
+  { id: "hours", label: "Hours", type: "number" },
+  { id: "cost", label: "Cost", type: "currency", currency: "USD" }
+];
+const rows = [
+  { code: "R1", title: "Migration & Rollback <Drill>", hours: 8, cost: 1200, rec: { done: true } },
+  { code: "R2", title: "Privacy Sign-off", hours: 5, cost: 2500, rec: { done: false } },
+  { code: "M1", title: "Customer Email", hours: 4, cost: 800, rec: { done: false } }
+];
+const bytes = sandbox.buildTableXlsxBytes(rows, cols);
+fs.writeFileSync(process.argv[3], Buffer.from(bytes));
+NODE
+
+python3 - "$tmp_dir/out.xlsx" <<'PY'
+import sys, zipfile
+import xml.etree.ElementTree as ET
+
+with zipfile.ZipFile(sys.argv[1], "r") as zf:
+    bad = zf.testzip()
+    assert bad is None, f"Corrupted ZIP entry: {bad}"
+    names = set(zf.namelist())
+    for req in [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "xl/workbook.xml",
+        "xl/_rels/workbook.xml.rels",
+        "xl/styles.xml",
+        "xl/worksheets/sheet1.xml",
+    ]:
+        assert req in names, f"Missing {req}"
+        ET.fromstring(zf.read(req))
+    sheet = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
+    assert "Migration &amp; Rollback &lt;Drill&gt;" in sheet, "XML escaping failed"
+    assert "<f>SUM(C2:C4)</f><v>17</v>" in sheet, "Expected SUM formula in XLSX"
+    assert "<f>MEDIAN(D2:D4)</f><v>1200</v>" in sheet, "Expected MEDIAN formula in XLSX"
+PY
+assert_ok "Pure-JS XLSX export builds valid OOXML ZIP with XML escaping and live SUM/MEDIAN formulas"
+
+# 21. Table edits reach every tab, keys stay stable, and only custom rows or columns can be deleted
+node - "$tmp_dir/id.html" <<'NODE'
+const fs = require("node:fs");
+const vm = require("node:vm");
+const js = fs.readFileSync(process.argv[2], "utf-8").match(/<script>\n([\s\S]*?)\n  <\/script>/)[1].replace(/\n    init\(\);\s*$/, "\n");
+const el = () => new Proxy(function () {}, {
+  get: (t, k) => k === "classList" ? { add() {}, remove() {}, toggle() {} } : k === "isConnected" ? false : k in t ? t[k] : (k === "value" ? "" : el()),
+  set: (t, k, v) => { t[k] = v; return true; },
+  apply: () => el()
+});
+const nodes = {};
+const ctx = vm.createContext({
+  console, setTimeout, clearTimeout, setInterval() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  document: { getElementById: id => (nodes[id] ||= el()), querySelector: () => null, querySelectorAll: () => [], activeElement: null }
+});
+vm.runInContext(js + `
+  render = () => {}; renderFilterChips = () => {};
+  globalThis.run = async (assert) => {
+    const k0 = makeTaskKey("D1", "tim-a", 0), k1 = makeTaskKey("D1", "tim-b", 1);
+    commitGridCell(k0, "title", "Judul baru");
+    commitGridCell(k0, "ownerId", "tim-b");
+    commitGridCell(k0, "title", "   ");
+    const item = getEffectiveItems()[0];
+    assert(item.title === "Judul baru", "title edit reaches the item");
+    assert(state.records[k1].fields.title === "Judul baru", "title edit reaches sibling tasks");
+    assert(item.assignments[0].ownerId === "tim-b", "owner edit reaches the item");
+    assert(getAllTasks().map(t => t.key).join() === [k0, k1].join(), "task keys survive reassignment");
+    assert(CONFIG.items[0].title === "Verifikasi dokumen final", "config stays untouched");
+
+    state.meta = {
+      custom_columns: [{ id: "c_cost", label: "Cost", type: "number" }],
+      custom_items: [{ id: "custom_a", code: "D3", category: "persiapan", title: "Extra", assignments: [{ ownerId: "tim-a", action: "Extra" }] }]
+    };
+    assert(nextRowCode() !== "D3", "new code skips codes in use");
+    await saveTask("custom_a__tim-a__0", { fields: { c_cost: 5 } });
+    const answer = async (job, ok) => { const p = job(); askConfirm.cancel ? (ok ? document.getElementById("btnConfirmOk").onclick() : askConfirm.cancel()) : 0; return p; };
+    assert(await answer(() => deleteCustomRow("D1"), true) === false && getEffectiveItems().length === 2, "config rows cannot be deleted");
+    assert(await answer(() => deleteCustomColumn("c_cost"), false) === false && state.meta.custom_columns.length === 1, "cancel keeps the column");
+    assert(await answer(() => deleteCustomColumn("c_cost"), true) === true, "column deleted");
+    assert(state.meta.custom_columns.length === 0 && state.records["custom_a__tim-a__0"].fields.c_cost === undefined, "column values deleted");
+    assert(await answer(() => deleteCustomRow("custom_a"), true) === true, "row deleted");
+    assert(getEffectiveItems().length === 1 && !state.records["custom_a__tim-a__0"], "row record deleted");
+
+    await importState({ records: { [k0]: { done: true } }, links: { D1__tmpl: { url: "javascript:alert(1)" }, D1__guide: { url: "https://example.com/x" } } });
+    assert(!state.links.D1__tmpl && state.links.D1__guide, "import drops unsafe links");
+  };
+`, ctx);
+ctx.run((ok, name) => { if (!ok) throw new Error("FAIL: " + name); }).catch(err => { console.error(err); process.exit(1); });
+NODE
+assert_ok "Table edits apply to every view, keys stay stable, custom rows and columns can be deleted, and imports drop unsafe links"
+
+# 22. Private Cloudflare builds ship privacy headers, a pinned compatibility date, and a production deploy
+grep -q 'X-Robots-Tag: noindex' "$tmp_dir/cf-priv/public/_headers"
+test ! -f "$tmp_dir/cf/public/_headers"
+grep -q 'compatibility_date = "2026-12-01"' "$tmp_dir/cf-priv/wrangler.toml"
+grep -q -- '--branch main --commit-dirty=true' "$tmp_dir/cf-priv/deploy.sh"
+grep -q "email = 'totp-lock'" "$tmp_dir/cf-priv/functions/api/[[path]].js"
+if grep -q 'rawIdentity' "$tmp_dir/cf-priv/functions/api/[[path]].js" "$tmp_dir/node-priv/server.mjs"; then
+  echo "FAIL: TOTP login must use an allowlisted email as identity" >&2
+  exit 1
+fi
+assert_ok "Private builds ship privacy headers, TOTP lockout, and a production deploy command"
+
+# 23. Both languages define the same labels
+node - "$tmp_dir/id.html" <<'NODE'
+const js = require("node:fs").readFileSync(process.argv[2], "utf-8");
+const map = new Function(js.match(/const I18N_MAP = \{[\s\S]*?\n    \};/)[0] + "return I18N_MAP;")();
+const only = (a, b) => Object.keys(a).filter(k => !(k in b) && k !== "serverErrors");
+const diff = [...only(map.en, map.id), ...only(map.id, map.en)];
+if (diff.length) throw new Error("Labels missing in one language: " + diff);
+const used = new Set([...js.matchAll(/\bT\.([a-zA-Z]+)/g)].map(m => m[1]));
+const missing = [...used].filter(k => !(k in map.en) && k !== "serverErrors");
+if (missing.length) throw new Error("Labels used but not defined: " + missing);
+NODE
+assert_ok "English and Indonesian labels match"
+
+# 24. SKILL.md documents Table/Grid, Kanban, private OTP/TOTP, Node hosting, and adaptive humanizer pass
+grep -q 'Kanban' "$repo_dir/skills/checklist/SKILL.md"
 grep -q 'Table / Grid' "$repo_dir/skills/checklist/SKILL.md"
+grep -q '.xlsx' "$repo_dir/skills/checklist/SKILL.md"
 grep -q '/humanizer' "$repo_dir/skills/checklist/SKILL.md"
 grep -q -- '--private' "$repo_dir/skills/checklist/SKILL.md"
 grep -q -- '--mode node' "$repo_dir/skills/checklist/SKILL.md"
-assert_ok "SKILL.md documents Table/Grid, Kanban board, private OTP/TOTP, Node hosting, and /humanizer pass"
+assert_ok "SKILL.md documents Table/Grid XLSX export, Kanban, private OTP/TOTP, Node hosting, and /humanizer pass"
 
-# 21. Public hygiene check (no hardcoded personal workspace paths or private project strings)
+# 25. Public hygiene check (no hardcoded personal workspace paths or private project strings)
 if grep -rnE 'WiraOS|/Users/|IURC|Kemdiktisaintek' "$repo_dir/skills" "$repo_dir/examples" "$repo_dir/README.md" "$repo_dir/install.sh"; then
   echo "FAIL: private workspace strings leaked into public skill files" >&2
   exit 1

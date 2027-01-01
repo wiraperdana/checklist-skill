@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import html
 import json
 import re
@@ -19,6 +18,10 @@ KANBAN_COL_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 DEFAULT_KANBAN_IDS = ("todo", "in_progress", "blocked", "done")
 VALID_KANBAN_TONES = {"", "slate", "navy", "teal", "amber", "rose", "green"}
 VALID_TABLE_COL_TYPES = {"text", "number", "currency", "percent", "date", "select"}
+
+
+# Fixed on purpose: Cloudflare and local workerd reject dates newer than their own release.
+COMPAT_DATE = "2026-12-01"
 
 
 def map_status_to_kanban(raw_status: str) -> str:
@@ -433,6 +436,15 @@ def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str, auth_mo
         f"export const PROJECT_CONFIG = {json.dumps(cfg, ensure_ascii=False, indent=2)};\n"
     )
     (out_dir / "functions" / "api" / "_config.js").write_text(server_cfg_js, encoding="utf-8")
+    headers_path = out_dir / "public" / "_headers"
+    if auth_mode != "none":
+        headers_path.write_text(
+            "/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n"
+            "  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n",
+            encoding="utf-8",
+        )
+    elif headers_path.exists():
+        headers_path.unlink()
 
     shutil.copy2(TEMPLATES_DIR / "schema.sql", out_dir / "schema.sql")
     shutil.copy2(
@@ -440,7 +452,7 @@ def build_cloudflare(cfg: dict, out_dir: Path, d1_name: str, d1_id: str, auth_mo
         out_dir / "functions" / "api" / "[[path]].js",
     )
 
-    compat_date = dt.date.today().isoformat()
+    compat_date = COMPAT_DATE
     resolved_d1_name = d1_name or f"{slug}-db"
     resolved_d1_id = d1_id or "REPLACE_WITH_D1_DATABASE_ID"
     wrangler_tmpl = (TEMPLATES_DIR / "wrangler.toml.tmpl").read_text(encoding="utf-8")
@@ -487,8 +499,10 @@ Project data stays on the server side (`functions/api/_config.js`) and is only r
 # Required signing secret (generate with: openssl rand -hex 32)
 npx wrangler pages secret put SESSION_SECRET --project-name {slug}
 
-# Email OTP: comma-separated emails or @domain.com wildcards
+# Required for every private mode: comma-separated emails or @domain.com wildcards
 npx wrangler pages secret put ALLOWED_EMAILS --project-name {slug}
+
+# Email OTP delivery
 npx wrangler pages secret put RESEND_API_KEY --project-name {slug}
 # Optional sender address (default: Checklist Login <onboarding@resend.dev>)
 npx wrangler pages secret put OTP_FROM_EMAIL --project-name {slug}
@@ -498,6 +512,12 @@ npx wrangler pages secret put OTP_WEBHOOK_URL --project-name {slug}
 
 # Optional RFC 6238 Authenticator TOTP fallback (Base32 secret)
 npx wrangler pages secret put TOTP_SECRET --project-name {slug}
+```
+
+TOTP login accepts only emails listed in `ALLOWED_EMAILS`. Every 5th wrong code locks TOTP login for the whole board (15 minutes, doubling up to 24 hours), and a valid login resets the counter. To unlock earlier:
+
+```bash
+npx wrangler d1 execute {resolved_d1_name} --remote --command "DELETE FROM checklist_otp_codes WHERE email = 'totp-lock'"
 ```
 """
 
@@ -528,7 +548,7 @@ Run full setup and upload (creates D1 if needed, applies `schema.sql`, creates t
 3. Create the Pages project and deploy:
    ```bash
    npx wrangler pages project create {slug} --production-branch main
-   npx wrangler pages deploy public --project-name {slug}
+   npx wrangler pages deploy public --project-name {slug} --branch main
    ```
 4. Bind D1 database `{resolved_d1_name}` to binding name `DB` in Cloudflare Dashboard (Pages > Settings > Functions > D1 database bindings), or keep `wrangler.toml` bound.
 5. Optional: set a `RESET_KEY` secret to enable authenticated `DELETE /api/reset` calls:
@@ -587,7 +607,7 @@ This bundle has zero npm runtime dependencies (Node.js 18+ built-ins only) and p
 
 ```bash
 cp .env.example .env
-# Edit .env (set SESSION_SECRET and ALLOWED_EMAILS + RESEND_API_KEY/OTP_WEBHOOK_URL or TOTP_SECRET when private)
+# Edit .env (when private: SESSION_SECRET, ALLOWED_EMAILS, and RESEND_API_KEY/OTP_WEBHOOK_URL or TOTP_SECRET)
 node --env-file=.env server.mjs
 ```
 
@@ -607,7 +627,7 @@ docker run -d \\
 
 - **Mount a persistent volume** at `/app/data` (or set `DATA_DIR`) so task updates, Kanban statuses, document links, and active OTP sessions survive container restarts.
 - **Health check endpoint:** `GET /healthz` returns HTTP `200`.
-- **Private mode (`AUTH_MODE={auth_mode}`):** `config/project-config.json` stays outside `public/` and is only served after a valid OTP or TOTP login sets an `HttpOnly` session cookie.
+- **Private mode (`AUTH_MODE={auth_mode}`):** `config/project-config.json` stays outside `public/` and is only served after a valid OTP or TOTP login sets an `HttpOnly` session cookie. Both login methods accept only emails listed in `ALLOWED_EMAILS`. Every 5th wrong TOTP code locks TOTP login (15 minutes, doubling up to 24 hours). To unlock earlier, stop the server, remove `totpLock` from `DATA_DIR/state.json`, and start it again.
 - **HTTPS behind a reverse proxy:** Ensure your proxy sets `X-Forwarded-Proto: https` (or set `COOKIE_SECURE=1`) so session cookies carry the `Secure` attribute.
 """
     (out_dir / "README-DEPLOY.md").write_text(deploy_notes, encoding="utf-8")

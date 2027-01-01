@@ -34,13 +34,14 @@ function loadStore() {
         links: parsed.links || {},
         meta: parsed.meta || {},
         otpCodes: parsed.otpCodes || {},
+        totpLock: parsed.totpLock || { attempts: 0, lockedUntil: 0 },
         sessions: parsed.sessions || {}
       };
     }
   } catch (err) {
     console.error("Failed to read state file, starting fresh:", err.message);
   }
-  return { records: {}, links: {}, meta: {}, otpCodes: {}, sessions: {} };
+  return { records: {}, links: {}, meta: {}, otpCodes: {}, totpLock: { attempts: 0, lockedUntil: 0 }, sessions: {} };
 }
 
 const store = loadStore();
@@ -210,7 +211,7 @@ function getSessionSecret() {
     (process.env.SESSION_SECRET || "").trim() ||
     (process.env.RESET_KEY || "").trim() ||
     (process.env.TOTP_SECRET || "").trim() ||
-    String(PROJECT_CONFIG?.project?.slug || "checklist")
+    ""
   );
 }
 
@@ -243,8 +244,21 @@ function getAuthMethods() {
   const hasTotp = Boolean((process.env.TOTP_SECRET || "").trim());
   return {
     emailOtp: (AUTH_MODE === "email-otp" || AUTH_MODE === "otp") && hasEmailDelivery && hasAllowlist,
-    totp: (AUTH_MODE === "totp" || AUTH_MODE === "otp") && hasTotp
+    totp: (AUTH_MODE === "totp" || AUTH_MODE === "otp") && hasTotp && hasAllowlist
   };
+}
+
+// All members share one Authenticator secret, so wrong codes are counted for the whole board.
+// Every 5th wrong code locks TOTP login: 15 minutes, then doubling up to 24 hours. A valid login resets it.
+function claimTotpAttempt() {
+  const lock = store.totpLock;
+  if (lock.lockedUntil > Date.now()) return false;
+  lock.attempts += 1;
+  if (lock.attempts % 5 === 0) {
+    lock.lockedUntil = Date.now() + Math.min(86400000, 900000 * 2 ** Math.min(7, lock.attempts / 5 - 1));
+  }
+  persistStore();
+  return true;
 }
 
 async function deliverOtpEmail(email, code) {
@@ -369,9 +383,15 @@ const server = http.createServer(async (req, res) => {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-cache",
       "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "SAMEORIGIN"
+      ...(AUTH_MODE === "none"
+        ? { "X-Frame-Options": "SAMEORIGIN" }
+        : { "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" })
     });
     return res.end(INDEX_HTML);
+  }
+
+  if (AUTH_MODE !== "none" && !getSessionSecret()) {
+    return sendJson(res, 503, { ok: false, error: "SESSION_SECRET is not configured." });
   }
 
   if (url.pathname === "/api/auth/me" && req.method === "GET") {
@@ -464,22 +484,25 @@ const server = http.createServer(async (req, res) => {
     if (!secret) {
       return sendJson(res, 503, { ok: false, error: "TOTP_SECRET is not configured." });
     }
+    if (!(process.env.ALLOWED_EMAILS || "").trim()) {
+      return sendJson(res, 503, { ok: false, error: "ALLOWED_EMAILS is not configured." });
+    }
     try {
       const body = await readJsonBody(req);
       const code = String(body.code || "").replace(/\s+/g, "");
-      const rawIdentity = typeof body.email === "string" ? body.email.trim().slice(0, 120) : "";
-      if ((process.env.ALLOWED_EMAILS || "").trim() && rawIdentity) {
-        const normalized = normalizeEmail(rawIdentity);
-        if (!normalized || !isEmailAllowed(normalized)) {
-          return sendJson(res, 403, { ok: false, error: "This email is not authorized for this board." });
-        }
+      const email = normalizeEmail(body.email);
+      if (!email || !isEmailAllowed(email)) {
+        return sendJson(res, 403, { ok: false, error: "This email is not authorized for this board." });
+      }
+      if (!claimTotpAttempt()) {
+        return sendJson(res, 429, { ok: false, error: "Too many wrong attempts. Try again later." });
       }
       if (!verifyTotpCode(secret, code)) {
         return sendJson(res, 401, { ok: false, error: "Invalid 6-digit Authenticator code." });
       }
-      const identity = rawIdentity || "Member";
-      const setCookie = createSessionCookie(identity, req);
-      return sendJson(res, 200, { ok: true, email: identity }, { "Set-Cookie": setCookie });
+      store.totpLock = { attempts: 0, lockedUntil: 0 };
+      const setCookie = createSessionCookie(email, req);
+      return sendJson(res, 200, { ok: true, email }, { "Set-Cookie": setCookie });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: "Failed to verify Authenticator code." });
     }
@@ -527,6 +550,22 @@ const server = http.createServer(async (req, res) => {
       meta: store.meta || {},
       serverTime: new Date().toISOString()
     });
+  }
+
+  // Cleans up after a deleted custom row. Rows from project-config.json cannot be removed here.
+  if (url.pathname === "/api/task" && req.method === "DELETE") {
+    try {
+      const body = await readJsonBody(req);
+      const taskKey = typeof body.taskKey === "string" ? body.taskKey.trim() : "";
+      if (!taskKey.startsWith("custom_") || taskKey.length > 120) {
+        return sendJson(res, 400, { ok: false, error: "Only custom rows can be deleted." });
+      }
+      delete store.records[taskKey];
+      persistStore();
+      return sendJson(res, 200, { ok: true, taskKey });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, error: "Failed to delete task." });
+    }
   }
 
   if (url.pathname === "/api/task" && req.method === "PUT") {

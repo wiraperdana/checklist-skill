@@ -162,7 +162,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px 16px; box-shadow: var(--shadow-sm);
     }
-    .metric-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
     .metric-value { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 4px; }
     .metric-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
     .progress-track { height: 7px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; margin-top: 8px; }
@@ -281,7 +281,7 @@
     .subtask-check { width: 17px; height: 17px; accent-color: var(--teal); cursor: pointer; }
     .subtask-label { font-size: 13px; font-weight: 600; }
     .subtask-owner { font-size: 11.5px; color: var(--text-secondary); }
-    .subtask-audit { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .subtask-audit { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
     .inline-input {
       width: 100%; border: 1px solid var(--border-strong); border-radius: 6px;
       padding: 5px 8px; font-size: 12px; background: var(--surface); color: var(--text);
@@ -311,7 +311,7 @@
       box-shadow: var(--shadow-sm);
     }
     .kanban-mode-switch { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-    .kanban-hint { font-size: 12px; color: var(--text-muted); }
+    .kanban-hint { font-size: 12px; color: var(--text-secondary); }
     .kanban-board {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
       gap: 14px; align-items: start;
@@ -377,7 +377,7 @@
     }
     .kanban-empty {
       border: 1px dashed var(--border-strong); border-radius: 8px; padding: 18px 10px;
-      text-align: center; font-size: 12px; color: var(--text-muted);
+      text-align: center; font-size: 12px; color: var(--text-secondary);
     }
 
     .grid-toolbar {
@@ -387,7 +387,7 @@
       box-shadow: var(--shadow-sm);
     }
     .grid-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .grid-count-info { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .grid-count-info { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
     .grid-bulk-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
       margin-bottom: 10px; padding: 9px 14px;
@@ -443,7 +443,7 @@
     .th-sort-btn:hover { color: var(--teal); }
     .th-filter-btn {
       background: transparent; border: 1px solid transparent; border-radius: 5px;
-      padding: 1px 5px; font-size: 11px; color: var(--text-muted); cursor: pointer;
+      padding: 1px 5px; font-size: 11px; color: var(--text-secondary); cursor: pointer;
     }
     .th-filter-btn:hover { background: rgba(20, 54, 93, 0.08); color: var(--navy); }
     .th-filter-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
@@ -453,7 +453,9 @@
       border-radius: 5px; padding: 3px 5px; font-size: inherit; font-family: inherit;
       min-width: 70px;
     }
-    .grid-input.col-wide { min-width: 170px; }
+    .grid-input.col-wide { min-width: 250px; }
+    .grid-select { min-width: 150px; padding-right: 22px; text-overflow: ellipsis; }
+    .grid-select[data-grid-col="ownerId"], .grid-select[data-grid-col="category"] { min-width: 230px; }
     .grid-input.col-mid { min-width: 115px; }
     .grid-input.col-num { text-align: right; min-width: 85px; font-variant-numeric: tabular-nums; }
     .grid-input:hover, .grid-select:hover { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.75); }
@@ -462,13 +464,52 @@
       box-shadow: 0 0 0 2px rgba(20, 54, 93, 0.14);
     }
     .grid-cell-missing { background: #fffbeb !important; }
+    .code-open-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid #b7cce6; background: var(--navy-soft); color: var(--navy);
+      border-radius: 6px; padding: 3px 8px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s;
+    }
+    .code-open-btn:hover { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .cell-tooltip {
+      position: fixed; z-index: 85; pointer-events: none; display: none;
+      max-width: 420px; background: #0f2947; color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px;
+      padding: 8px 11px; font-size: 12.5px; line-height: 1.45;
+      white-space: pre-wrap; word-break: break-word;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+    }
+    .cell-tooltip.show { display: block; }
+    .cell-tooltip.tip-action { max-width: 260px; }
+    .cell-tooltip strong { display: block; }
+    .icon-btn { min-width: 36px; height: 36px; padding: 0 8px; justify-content: center; gap: 6px; }
+    .icon-btn svg { width: 20px; height: 20px; flex: none; }
+    .icon-btn .icon-btn-text { display: none; }
+    @media (hover: none) { .icon-btn .icon-btn-text { display: inline; } }
+    .popover-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .popover-row .icon-btn { min-width: 30px; height: 30px; padding: 0 5px; }
+    .popover-row .icon-btn svg { width: 17px; height: 17px; }
+    .btn-danger { border-color: var(--rose); color: var(--rose); }
+    .btn-danger:hover { background: var(--rose); color: #ffffff; }
+    .modal-actions .push-left { margin-right: auto; }
+    .modal.modal-wide { max-width: 680px; max-height: 88vh; overflow-y: auto; }
+    .field textarea {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; font-family: inherit;
+      background: var(--surface); color: var(--text); resize: vertical;
+    }
+    .detail-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) {
+      .detail-grid-2, .detail-grid-3 { grid-template-columns: 1fr; }
+    }
 
     .agg-cell { display: flex; flex-direction: column; gap: 2px; }
     .agg-val { font-size: 12px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
     .agg-val.num { text-align: right; }
     .agg-select {
       border: 1px solid #c6d5e8; border-radius: 4px; background: #ffffff; color: var(--text-secondary);
-      font-size: 10.5px; padding: 1px 4px; cursor: pointer; width: 100%;
+      font-size: 12px; padding: 1px 4px; cursor: pointer; width: 100%;
     }
 
     .table-popover {
@@ -479,6 +520,7 @@
     .table-popover.open { display: block; }
     .table-popover h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--navy); }
     .popover-list { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin: 8px 0; }
+    .popover-list-tall { max-height: min(60vh, 420px); }
     .popover-opt { display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
     .popover-actions { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 
@@ -492,6 +534,7 @@
       display: none; align-items: center; justify-content: center; z-index: 65; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
+    #linkModal, #confirmModal { z-index: 67; }
     .modal {
       background: var(--surface); border-radius: 14px; max-width: 500px; width: 100%;
       padding: 20px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
@@ -514,12 +557,17 @@
     .toast.show { opacity: 1; }
 
     @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: minmax(0, 1fr); }
       .sidebar { position: static; max-height: none; }
       .subtask-row { grid-template-columns: auto 1fr; }
+      .subtask-row > .inline-input { grid-column: 2; }
+    }
+    .layout > *, #contentArea > * { min-width: 0; max-width: 100%; }
+    @media (max-width: 760px) {
+      .filters, .search-input { width: 100%; }
     }
     @media print {
-      .hero-actions, .toolbar, .quick-nav, .sidebar, .btn, .toast, .modal-backdrop, .kanban-toolbar, .kanban-card-foot, .grid-toolbar, .grid-bulk-bar, .table-popover { display: none !important; }
+      .hero-actions, .toolbar, .quick-nav, .sidebar, .btn, .toast, .modal-backdrop, .kanban-toolbar, .kanban-card-foot, .grid-toolbar, .grid-bulk-bar, .table-popover, .cell-tooltip { display: none !important; }
       .layout { grid-template-columns: 1fr; }
       .kanban-board { grid-template-columns: repeat(2, 1fr); }
       .grid-scroll { max-height: none; overflow: visible; }
@@ -564,7 +612,7 @@
       <form id="authTotpForm" style="display:none;">
         <div class="field">
           <label for="authTotpIdentityInput" id="authTotpIdentityLabel"></label>
-          <input id="authTotpIdentityInput" class="auth-input" type="text" maxlength="120" />
+          <input id="authTotpIdentityInput" class="auth-input" type="email" autocomplete="email" maxlength="160" required />
         </div>
         <div class="field">
           <label for="authTotpCodeInput" id="authTotpCodeLabel"></label>
@@ -737,12 +785,12 @@
         <div class="field">
           <label for="newColType" id="newColTypeText"></label>
           <select id="newColType">
-            <option value="number">Number</option>
-            <option value="currency">Currency</option>
-            <option value="percent">Percent (%)</option>
-            <option value="text">Text</option>
-            <option value="date">Date</option>
-            <option value="select">Dropdown (Select)</option>
+            <option value="number"></option>
+            <option value="currency"></option>
+            <option value="percent"></option>
+            <option value="text"></option>
+            <option value="date"></option>
+            <option value="select"></option>
           </select>
         </div>
         <div class="field" id="newColCurrencyWrap" style="display:none;">
@@ -751,7 +799,7 @@
         </div>
         <div class="field" id="newColOptionsWrap" style="display:none;">
           <label for="newColOptions" id="newColOptionsText"></label>
-          <input id="newColOptions" type="text" maxlength="240" placeholder="Low, Medium, High" />
+          <input id="newColOptions" type="text" maxlength="240" />
         </div>
         <div class="modal-actions">
           <button class="btn" id="btnCancelAddCol" type="button"></button>
@@ -761,7 +809,96 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="rowDetailModal">
+    <div class="modal modal-wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+        <h3 id="rowDetailModalTitle" style="margin:0;"></h3>
+        <span class="badge" id="rowDetailAuditBadge" style="display:none;"></span>
+      </div>
+      <form id="rowDetailForm">
+        <div class="detail-grid-3">
+          <div class="field">
+            <label for="detailCode" id="detailCodeLabel"></label>
+            <input id="detailCode" type="text" maxlength="32" required />
+          </div>
+          <div class="field">
+            <label for="detailStatus" id="detailStatusLabel"></label>
+            <select id="detailStatus"></select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+              <input id="detailDone" type="checkbox" class="subtask-check" />
+              <span id="detailDoneLabel"></span>
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="detailTitle" id="detailTitleLabel"></label>
+          <input id="detailTitle" type="text" maxlength="200" required />
+        </div>
+        <div class="field">
+          <label for="detailAction" id="detailActionLabel"></label>
+          <textarea id="detailAction" rows="2" maxlength="400"></textarea>
+        </div>
+        <div class="detail-grid-2">
+          <div class="field">
+            <label for="detailOwner" id="detailOwnerLabel"></label>
+            <select id="detailOwner"></select>
+          </div>
+          <div class="field">
+            <label for="detailCategory" id="detailCategoryLabel"></label>
+            <select id="detailCategory"></select>
+          </div>
+        </div>
+        <div class="detail-grid-3">
+          <div class="field">
+            <label for="detailUrgency" id="detailUrgencyLabel"></label>
+            <select id="detailUrgency"></select>
+          </div>
+          <div class="field">
+            <label for="detailDeadline" id="detailDeadlineLabel"></label>
+            <input id="detailDeadline" type="text" maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="detailPic" id="detailPicLabel"></label>
+            <input id="detailPic" type="text" maxlength="80" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="detailTags" id="detailTagsLabel"></label>
+          <input id="detailTags" type="text" maxlength="200" />
+        </div>
+        <div class="field">
+          <label for="detailNote" id="detailNoteLabel"></label>
+          <textarea id="detailNote" rows="3" maxlength="300"></textarea>
+        </div>
+        <div id="detailCustomFieldsWrap"></div>
+        <div id="detailLinksWrap" class="field" style="display:none;">
+          <label id="detailLinksLabel"></label>
+          <div class="item-links" id="detailLinksList"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-danger push-left" id="btnDeleteRow" type="button"></button>
+          <button class="btn" id="btnCancelRowDetail" type="button"></button>
+          <button class="btn btn-primary" id="btnSaveRowDetail" type="submit"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+      <h3 id="confirmTitle"></h3>
+      <p class="modal-note" id="confirmBody"></p>
+      <div class="modal-actions">
+        <button class="btn" id="btnConfirmCancel" type="button"></button>
+        <button class="btn btn-danger" id="btnConfirmOk" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <div class="table-popover" id="tablePopover"></div>
+  <div class="cell-tooltip" id="cellTooltip" role="tooltip"></div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -783,19 +920,25 @@
         namePlaceholder: "e.g. Alex",
         tabOwner: "By Owner / PIC",
         tabCategory: "By Phase / Category",
-        tabKanban: "Kanban Board",
+        tabKanban: "Kanban",
         tabTable: "Table / Grid",
         tabGantt: "Timeline & Gantt",
-        tableAddRow: "+ Add Row",
-        tableAddCol: "+ Add Column",
+        tableAddRow: "Add Row",
+        tableAddCol: "Add Column",
         tableColumnsBtn: "Columns",
         tableCompact: "Compact",
         tableComfortable: "Comfortable",
         tableFullScreen: "Full Screen",
         tableExitFullScreen: "Exit Full Screen",
         tableClearFilters: "Clear Column Filters",
-        tableExportCsv: "Export CSV",
+        tableExportXlsx: "Export XLSX",
         tableCopyTsv: "Copy TSV (Excel)",
+        tableOpenDetailHint: "Click to open editable row details",
+        tableRowDetailTitle: "Task Row Details",
+        tableRowDetailLinks: "Document Links",
+        tableRowDetailSave: "Save Changes",
+        toastXlsxExported: "Table exported as Excel (.xlsx)",
+        toastRowUpdated: "Row details saved",
         tableShowingPrefix: "Showing",
         tableShowingOf: "of",
         tableShowingRows: "rows",
@@ -855,11 +998,50 @@
         tableAddColCurrency: "Currency Code (e.g. IDR, USD)",
         tableAddColOptions: "Dropdown Options (comma-separated)",
         tableAddColSubmit: "Add Column",
-        toastCsvExported: "Table exported as CSV",
         toastTsvCopied: "Table copied as TSV for Excel / Sheets",
         toastRowAdded: "New task row added",
         toastColAdded: "Custom column added",
         toastBulkUpdated: "Selected rows updated",
+        numberLocale: "en-US",
+        countdownDays: "{d}d {h}h {m}m",
+        countdownHours: "{h}h {m}m",
+        summaryDone: "[DONE]",
+        summaryOpen: "[OPEN]",
+        tipAddRow: "Add a new task to this board.",
+        tipAddCol: "Create your own column, such as a budget or a date.",
+        tipColumns: "Choose which columns to show. Showing {shown} of {total}.",
+        tipDensity: "Change the height of table rows.",
+        tipClearFilters: "Show every row again. {count} column filters are active.",
+        tipExportXlsx: "Download the visible rows as an Excel file. The totals stay as live formulas.",
+        tipCopyTsv: "Copy the visible rows, then paste them into Excel or Google Sheets.",
+        tipFullScreen: "Expand the table to fill the screen.",
+        tipExitFullScreen: "Return to the normal view. Esc works too.",
+        tipBulkDone: "Mark every selected row as done.",
+        tipBulkOpen: "Set every selected row back to open.",
+        tipBulkClear: "Clear the selection. Table contents stay the same.",
+        tipDeleteCol: "Delete this column and its values.",
+        tableDeleteCol: "Delete column",
+        tableDeleteRow: "Delete Row",
+        confirmDeleteRowTitle: "Delete row {name}?",
+        confirmDeleteRowBody: "The task, its notes, and its links are removed for everyone. This cannot be undone.",
+        confirmDeleteColTitle: "Delete column {name}?",
+        confirmDeleteColBody: "{count} rows have a value in this column. Those values are removed for everyone. This cannot be undone.",
+        toastRowDeleted: "Row deleted",
+        toastColDeleted: "Column deleted",
+        toastDeleteFailed: "Could not delete on the server. Try again.",
+        toastImportPartial: "Import finished, but some entries were not saved to the server. Try again.",
+        colTypeNumber: "Number",
+        colTypeCurrency: "Currency",
+        colTypePercent: "Percent (%)",
+        colTypeText: "Text",
+        colTypeDate: "Date",
+        colTypeSelect: "Dropdown",
+        tableAddColOptionsPlaceholder: "Low, Medium, High",
+        tableAggTitle: "Column summary",
+        ariaRow: "row",
+        ariaSelectRow: "Select row",
+        ariaSelectAll: "Select all rows",
+        ariaEmptyMode: "Empty or filled cells",
         kanbanGroupItems: "By Deliverable",
         kanbanGroupTasks: "By Action Item",
         kanbanColTodo: "To Do",
@@ -947,16 +1129,15 @@
         authOtpCodeLabel: "6-Digit Code from Email",
         authChangeEmail: "Change Email",
         authVerifySignIn: "Verify & Sign In",
-        authTotpIdentityLabel: "Your Name or Email (optional)",
-        authTotpIdentityPlaceholder: "e.g. Alex or you@company.com",
+        authTotpIdentityLabel: "Your Email",
+        authTotpIdentityPlaceholder: "name@example.com",
         authTotpCodeLabel: "6-Digit Authenticator Code",
         authSignIn: "Sign In",
         authLogout: "Sign Out",
         authOtpSentPrefix: "Code sent to ",
         authOtpSentSuffix: ". Expires in 10 minutes.",
         authNoMethods: "Private login is enabled, but no OTP provider or TOTP secret is configured on the server yet.",
-        authSessionExpired: "Session expired. Please sign in again.",
-        toastSignedOut: "Signed out"
+        authSessionExpired: "Session expired. Please sign in again."
       },
       id: {
         syncBtn: "Segarkan",
@@ -968,19 +1149,25 @@
         namePlaceholder: "mis. Wira",
         tabOwner: "Per PIC / Penanggung Jawab",
         tabCategory: "Per Fase / Kategori",
-        tabKanban: "Papan Kanban",
+        tabKanban: "Kanban",
         tabTable: "Tabel / Grid",
         tabGantt: "Jadwal & Gantt",
-        tableAddRow: "+ Tambah Baris",
-        tableAddCol: "+ Tambah Kolom",
+        tableAddRow: "Tambah Baris",
+        tableAddCol: "Tambah Kolom",
         tableColumnsBtn: "Kolom",
         tableCompact: "Padat",
         tableComfortable: "Lega",
         tableFullScreen: "Layar Penuh",
         tableExitFullScreen: "Keluar Layar Penuh",
         tableClearFilters: "Reset Filter Kolom",
-        tableExportCsv: "Ekspor CSV",
+        tableExportXlsx: "Ekspor XLSX",
         tableCopyTsv: "Salin TSV (Excel)",
+        tableOpenDetailHint: "Klik untuk membuka detail baris (dapat diedit)",
+        tableRowDetailTitle: "Detail Baris Tugas",
+        tableRowDetailLinks: "Tautan Dokumen",
+        tableRowDetailSave: "Simpan Perubahan",
+        toastXlsxExported: "Tabel diekspor ke Excel (.xlsx)",
+        toastRowUpdated: "Detail baris disimpan",
         tableShowingPrefix: "Menampilkan",
         tableShowingOf: "dari",
         tableShowingRows: "baris",
@@ -1040,11 +1227,64 @@
         tableAddColCurrency: "Kode Mata Uang (mis. IDR, USD)",
         tableAddColOptions: "Pilihan Dropdown (pisahkan koma)",
         tableAddColSubmit: "Tambah Kolom",
-        toastCsvExported: "Tabel diekspor ke CSV",
         toastTsvCopied: "Tabel disalin (TSV) untuk Excel / Sheets",
         toastRowAdded: "Baris tugas baru ditambahkan",
         toastColAdded: "Kolom kustom ditambahkan",
         toastBulkUpdated: "Baris terpilih diperbarui",
+        numberLocale: "id-ID",
+        countdownDays: "{d} hari lagi",
+        countdownHours: "{h} jam {m} menit lagi",
+        summaryDone: "[SELESAI]",
+        summaryOpen: "[BELUM]",
+        tipAddRow: "Menambah tugas baru di papan ini.",
+        tipAddCol: "Membuat kolom sendiri, misalnya anggaran atau tanggal.",
+        tipColumns: "Memilih kolom yang ditampilkan. Sekarang {shown} dari {total}.",
+        tipDensity: "Mengatur tinggi baris tabel.",
+        tipClearFilters: "Menampilkan lagi semua baris. Sekarang {count} kolom disaring.",
+        tipExportXlsx: "Mengunduh baris yang tampil sebagai berkas Excel. Ringkasannya tetap berupa rumus.",
+        tipCopyTsv: "Menyalin baris yang tampil, lalu tempel di Excel atau Google Sheets.",
+        tipFullScreen: "Memperbesar tabel sampai memenuhi layar.",
+        tipExitFullScreen: "Kembali ke tampilan biasa. Bisa juga dengan Esc.",
+        tipBulkDone: "Menandai semua baris terpilih selesai.",
+        tipBulkOpen: "Mengembalikan semua baris terpilih ke belum selesai.",
+        tipBulkClear: "Melepas centang pilihan. Isi tabel tetap.",
+        tipDeleteCol: "Menghapus kolom ini beserta isinya.",
+        tableDeleteCol: "Hapus kolom",
+        tableDeleteRow: "Hapus Baris",
+        confirmDeleteRowTitle: "Hapus baris {name}?",
+        confirmDeleteRowBody: "Tugas, catatan, dan tautannya terhapus untuk semua orang. Langkah ini tidak bisa dibatalkan.",
+        confirmDeleteColTitle: "Hapus kolom {name}?",
+        confirmDeleteColBody: "{count} baris punya isi di kolom ini. Isinya terhapus untuk semua orang. Langkah ini tidak bisa dibatalkan.",
+        toastRowDeleted: "Baris dihapus",
+        toastColDeleted: "Kolom dihapus",
+        toastDeleteFailed: "Gagal menghapus di server. Coba lagi.",
+        toastImportPartial: "Impor selesai, tetapi sebagian isi gagal tersimpan di server. Coba lagi.",
+        colTypeNumber: "Angka",
+        colTypeCurrency: "Uang",
+        colTypePercent: "Persen (%)",
+        colTypeText: "Teks",
+        colTypeDate: "Tanggal",
+        colTypeSelect: "Pilihan",
+        tableAddColOptionsPlaceholder: "Rendah, Sedang, Tinggi",
+        tableAggTitle: "Ringkasan kolom",
+        ariaRow: "baris",
+        ariaSelectRow: "Pilih baris",
+        ariaSelectAll: "Pilih semua baris",
+        ariaEmptyMode: "Sel kosong atau terisi",
+        // Server messages are in English. Anything missing here is shown as sent.
+        serverErrors: {
+          "This email is not authorized for this board.": "Email ini tidak punya akses ke checklist ini.",
+          "Invalid 6-digit Authenticator code.": "Kode Authenticator salah atau sudah kedaluwarsa.",
+          "Too many wrong attempts. Try again later.": "Terlalu banyak kode salah. Coba lagi nanti.",
+          "Enter a valid email address.": "Tulis alamat email yang benar.",
+          "Enter a valid email and 6-digit code.": "Tulis email dan kode 6 angka yang benar.",
+          "Please wait 45 seconds before requesting another code.": "Tunggu 45 detik sebelum meminta kode lagi.",
+          "Code expired or not found. Request a new code.": "Kode sudah kedaluwarsa. Minta kode baru.",
+          "Too many wrong attempts. Request a new code.": "Terlalu banyak kode salah. Minta kode baru.",
+          "Invalid OTP code.": "Kode salah.",
+          "Email OTP delivery failed via Resend.": "Kode gagal dikirim ke email.",
+          "SESSION_SECRET is not configured.": "SESSION_SECRET belum diatur di server."
+        },
         kanbanGroupItems: "Per Deliverable",
         kanbanGroupTasks: "Per Subtask",
         kanbanColTodo: "Belum Dikerjakan",
@@ -1121,7 +1361,7 @@
         toastLinkSavedCloud: "Tautan disimpan ke cloud",
         deadlineReached: "Batas waktu tercapai",
         updatedBy: "Diperbarui",
-        updatedAt: "pukul",
+        updatedAt: "pada",
         authBadge: "Papan Privat",
         authSubtitle: "Masuk dengan kode OTP satu kali untuk membuka papan checklist ini.",
         authTabEmail: "OTP Email",
@@ -1132,16 +1372,15 @@
         authOtpCodeLabel: "Kode 6 Digit dari Email",
         authChangeEmail: "Ganti Email",
         authVerifySignIn: "Verifikasi & Masuk",
-        authTotpIdentityLabel: "Nama atau Email Anda (opsional)",
-        authTotpIdentityPlaceholder: "mis. Budi atau nama@organisasi.com",
+        authTotpIdentityLabel: "Email Anda",
+        authTotpIdentityPlaceholder: "nama@contoh.com",
         authTotpCodeLabel: "Kode 6 Digit Authenticator",
         authSignIn: "Masuk",
         authLogout: "Keluar",
         authOtpSentPrefix: "Kode terkirim ke ",
         authOtpSentSuffix: ". Berlaku 10 menit.",
         authNoMethods: "Mode privat aktif, tetapi penyedia OTP email atau TOTP_SECRET belum diatur di server.",
-        authSessionExpired: "Sesi berakhir. Silakan masuk kembali.",
-        toastSignedOut: "Anda telah keluar"
+        authSessionExpired: "Sesi berakhir. Silakan masuk kembali."
       }
     };
 
@@ -1171,13 +1410,87 @@
       tableFullscreen: false,
       tableSelected: new Set(),
       openPopover: null,
-      pendingGridFocus: null
+      pendingGridFocus: null,
+      editingDetailKey: null,
+      rendering: false
     };
+
+    function fillText(template, values) {
+      return String(template || "").replace(/\{(\w+)\}/g, (all, key) => key in values ? String(values[key]) : all);
+    }
+
+    function serverMessage(data, fallback) {
+      const msg = (data && data.error) || fallback;
+      return (T.serverErrors && T.serverErrors[msg]) || msg;
+    }
+
+    // These columns describe the deliverable, so an edit applies to every task under it.
+    const ITEM_COLUMNS = ["title", "code", "category", "urgency", "deadline", "tags"];
+
+    // Items as written in the config or added by users, before Table edits are applied.
+    function getSourceItemsById() {
+      const base = CONFIG.items;
+      const custom = state.meta && state.meta.custom_items;
+      const memo = getSourceItemsById.memo;
+      if (memo && memo.base === base && memo.custom === custom) return memo.map;
+      const map = new Map([...(Array.isArray(base) ? base : []), ...(Array.isArray(custom) ? custom : [])].map(x => [x.id, x]));
+      getSourceItemsById.memo = { base, custom, map };
+      return map;
+    }
+
+    function isCustomItem(itemId) {
+      return (state.meta.custom_items || []).some(x => x.id === itemId);
+    }
+
+    // Applies Table edits to the item itself, so every tab, count, and summary shows the same content.
+    function applyTableEdits(item) {
+      const steps = item.assignments || [];
+      const edits = steps.map((s, i) => (state.records[makeTaskKey(item.id, s.ownerId, i)] || {}).fields || {});
+      if (!edits.some(f => Object.keys(f).length)) return item;
+      const next = { ...item };
+      for (const col of ITEM_COLUMNS) {
+        const hit = edits.find(f => f[col] !== undefined);
+        if (!hit) continue;
+        const val = hit[col];
+        if ((col === "title" || col === "code") && !val) continue;
+        if (col === "category" && !(CONFIG.categories || []).some(c => c.id === val)) continue;
+        next[col] = col === "tags" && typeof val === "string" ? val.split(",").map(x => x.trim()).filter(Boolean) : val;
+      }
+      next.assignments = steps.map((s, i) => ({
+        ...s,
+        ownerId: (CONFIG.owners || []).some(o => o.id === edits[i].ownerId) ? edits[i].ownerId : s.ownerId,
+        action: edits[i].action || s.action
+      }));
+      return next;
+    }
+
+    function getSiblingKeys(taskKey) {
+      const meta = findTaskMetaByKey(taskKey);
+      return meta ? meta.item.assignments.map((s, i) => makeTaskKey(meta.item.id, s.ownerId, i)) : [taskKey];
+    }
+
+    // Saves edited fields of one row. Deliverable-level fields are copied to its sibling tasks.
+    function saveRowFields(taskKey, fields, patch = {}) {
+      const shared = Object.fromEntries(Object.entries(fields).filter(([k]) => ITEM_COLUMNS.includes(k)));
+      const jobs = Object.keys(shared).length
+        ? getSiblingKeys(taskKey).filter(k => k !== taskKey).map(k => saveTask(k, { fields: shared }, true))
+        : [];
+      return Promise.all([...jobs, saveTask(taskKey, { ...patch, fields })]);
+    }
+
+    function nextRowCode() {
+      const items = getEffectiveItems();
+      const used = new Set(items.map(x => String(x.code || x.id)));
+      const prefix = (String(CONFIG.items[0]?.code || "").match(/^[A-Za-z]+/) || ["T"])[0];
+      let n = items.length + 1;
+      while (used.has(prefix + n)) n++;
+      return prefix + n;
+    }
 
     function getEffectiveItems() {
       const base = Array.isArray(CONFIG.items) ? CONFIG.items : [];
       const custom = Array.isArray(state.meta && state.meta.custom_items) ? state.meta.custom_items : [];
-      return [...base, ...custom];
+      return [...base, ...custom].map(applyTableEdits);
     }
 
     function getKanbanColumns() {
@@ -1317,7 +1630,9 @@
     }
 
     function makeTaskKey(itemId, ownerId, idx) {
-      return `${itemId}__${ownerId}__${idx}`;
+      // Keep the key of the original owner, so notes survive when a row is reassigned.
+      const source = getSourceItemsById().get(itemId)?.assignments?.[idx];
+      return `${itemId}__${source ? source.ownerId : ownerId}__${idx}`;
     }
 
     function getItemLinkSlots(item) {
@@ -1421,7 +1736,7 @@
         saveLocalCache();
         setSyncStatus("ok", T.cloudSynced);
         document.getElementById("lastSyncText").textContent =
-          new Date(data.serverTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          new Date(data.serverTime).toLocaleTimeString(T.numberLocale, { hour: "2-digit", minute: "2-digit" });
         render();
         if (!silent) showToast(T.toastSynced);
         return true;
@@ -1469,7 +1784,7 @@
       saveLocalCache();
       if (!skipRender) render();
 
-      if (!USE_CLOUD_API) return;
+      if (!USE_CLOUD_API) return true;
       try {
         const res = await fetch("/api/task", {
           method: "PUT",
@@ -1488,14 +1803,17 @@
         const data = await res.json();
         if (res.status === 401 || data.authRequired) {
           showAuthGate(T.authSessionExpired);
-          return;
+          return false;
         }
         if (!res.ok || !data.ok) throw new Error(data.error || "Save failed");
-        state.records[taskKey] = data.record;
+        // A late response must not overwrite a newer edit of the same row.
+        if (state.records[taskKey] === next) state.records[taskKey] = data.record;
         saveLocalCache();
         setSyncStatus("ok", T.cloudSynced);
+        return true;
       } catch (e) {
         setSyncStatus("err", T.saveCached);
+        return false;
       }
     }
 
@@ -1593,6 +1911,137 @@
         showToast(e.message || T.saveCached);
         return false;
       }
+    }
+
+    function askConfirm(title, body, actionLabel) {
+      const modal = document.getElementById("confirmModal");
+      const opener = document.activeElement;
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmBody").textContent = body;
+      document.getElementById("btnConfirmCancel").textContent = T.modalCancel;
+      document.getElementById("btnConfirmOk").textContent = actionLabel;
+      modal.classList.add("open");
+      document.getElementById("btnConfirmCancel").focus();
+      return new Promise(resolve => {
+        const finish = (answer) => {
+          modal.classList.remove("open");
+          askConfirm.cancel = null;
+          if (opener && opener.isConnected) opener.focus();
+          resolve(answer);
+        };
+        askConfirm.cancel = () => finish(false);
+        document.getElementById("btnConfirmCancel").onclick = () => finish(false);
+        document.getElementById("btnConfirmOk").onclick = () => finish(true);
+      });
+    }
+
+    // Only rows and columns added in the browser can be deleted. The rest belongs to project-config.json.
+    async function deleteCustomRow(itemId) {
+      const item = getEffectiveItems().find(x => x.id === itemId);
+      if (!item || !isCustomItem(itemId)) return false;
+      const ok = await askConfirm(
+        fillText(T.confirmDeleteRowTitle, { name: `${item.code || item.id}: ${item.title}` }),
+        T.confirmDeleteRowBody, T.tableDeleteRow
+      );
+      if (!ok) return false;
+      const keys = item.assignments.map((s, i) => makeTaskKey(item.id, s.ownerId, i));
+      const linkKeys = getItemLinkSlots(item).map(x => x.linkKey).filter(k => state.links[k]);
+      const before = state.meta.custom_items;
+      if (!(await saveMeta("custom_items", before.filter(x => x.id !== itemId)))) {
+        state.meta.custom_items = before;
+        saveLocalCache();
+        render();
+        showToast(T.toastDeleteFailed);
+        return false;
+      }
+      keys.forEach(k => { delete state.records[k]; state.tableSelected.delete(k); });
+      linkKeys.forEach(k => { delete state.links[k]; });
+      saveLocalCache();
+      render();
+      if (USE_CLOUD_API) {
+        const send = (path, method, body) => fetch(path, {
+          method, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+        }).catch(() => {});
+        await Promise.all([
+          ...keys.map(taskKey => send("/api/task", "DELETE", { taskKey })),
+          ...linkKeys.map(linkKey => send("/api/link", "PUT", { linkKey, url: "" }))
+        ]);
+      }
+      showToast(T.toastRowDeleted);
+      return true;
+    }
+
+    async function deleteCustomColumn(colId) {
+      const before = state.meta.custom_columns || [];
+      const col = before.find(c => c.id === colId);
+      if (!col) return false;
+      const hasValue = (r) => r.fields && r.fields[colId] !== undefined && r.fields[colId] !== "";
+      const count = Object.values(state.records).filter(hasValue).length;
+      const ok = await askConfirm(
+        fillText(T.confirmDeleteColTitle, { name: col.label }),
+        fillText(T.confirmDeleteColBody, { count }), T.tableDeleteCol
+      );
+      if (!ok) return false;
+      for (const bucket of [state.tableFilters, state.tableAggs, state.tableHiddenCols]) delete bucket[colId];
+      if (state.tableSort.colId === colId) state.tableSort = { colId: null, dir: "asc" };
+      if (!(await saveMeta("custom_columns", before.filter(c => c.id !== colId)))) {
+        state.meta.custom_columns = before;
+        saveLocalCache();
+        render();
+        showToast(T.toastDeleteFailed);
+        return false;
+      }
+      const keys = Object.keys(state.records).filter(k => state.records[k].fields && colId in state.records[k].fields && findTaskMetaByKey(k));
+      await runInBatches(keys, k => saveTask(k, { fields: { [colId]: undefined } }, true));
+      render();
+      showToast(T.toastColDeleted);
+      return true;
+    }
+
+    async function runInBatches(list, job, size = 6) {
+      const results = [];
+      for (let i = 0; i < list.length; i += size) results.push(...await Promise.all(list.slice(i, i + size).map(job)));
+      return results;
+    }
+
+    // Merges an exported file into this board. In cloud and node mode every entry is also sent to the server.
+    async function importState(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid state file");
+      const isWebUrl = (url) => /^https?:\/\//i.test(url || "");
+      const validId = (x) => x && /^[\w-]{1,64}$/.test(x.id || "");
+      const valid = {
+        custom_columns: (x) => validId(x) && x.label,
+        custom_items: (x) => validId(x) && x.title && Array.isArray(x.assignments) && x.assignments.length > 0
+      };
+      const incoming = Object.fromEntries(Object.entries(valid).map(([key, check]) =>
+        [key, (data.meta && Array.isArray(data.meta[key]) ? data.meta[key] : []).filter(check)]));
+      const records = Object.entries(data.records || {}).filter(([, r]) => r && typeof r === "object");
+      const links = Object.entries(data.links || {}).filter(([, l]) => l && isWebUrl(l.url));
+
+      if (!USE_CLOUD_API) {
+        state.records = Object.fromEntries(records);
+        state.links = Object.fromEntries(links);
+        if (data.meta && typeof data.meta === "object") state.meta = incoming;
+        saveLocalCache();
+        renderFilterChips();
+        render();
+        return true;
+      }
+
+      const results = [];
+      for (const [key, list] of Object.entries(incoming)) {
+        if (!list.length) continue;
+        const ids = new Set(list.map(x => x.id));
+        results.push(await saveMeta(key, [...(state.meta[key] || []).filter(x => !ids.has(x.id)), ...list]));
+      }
+      results.push(...await runInBatches(records.filter(([k]) => findTaskMetaByKey(k)), ([k, r]) => saveTask(k, {
+        ...(r.status ? { status: r.status } : { done: Boolean(r.done) }),
+        pic: String(r.pic || ""), note: String(r.note || ""), fields: r.fields || {}
+      }, true)));
+      const slots = new Set(getEffectiveItems().flatMap(i => getItemLinkSlots(i).map(x => x.linkKey)));
+      results.push(...await runInBatches(links.filter(([k]) => slots.has(k)), ([k, l]) => saveLink(k, l.url, String(l.label || ""), l.isFinal)));
+      render();
+      return results.every(Boolean);
     }
 
     function getAllTasks() {
@@ -1765,7 +2214,7 @@
               const rec = getTaskRecord(item, step, idx);
               const owner = getOwnerById(step.ownerId);
               const audit = rec.by && rec.at
-                ? `${escapeHtml(T.updatedBy)} ${escapeHtml(rec.by)} ${escapeHtml(T.updatedAt)} ${new Date(rec.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
+                ? `${escapeHtml(T.updatedBy)} ${escapeHtml(rec.by)} ${escapeHtml(T.updatedAt)} ${new Date(rec.at).toLocaleString(T.numberLocale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
                 : "";
               return `
                 <div class="subtask-row ${rec.done ? "done" : ""}">
@@ -2063,7 +2512,8 @@
           options: Array.isArray(c.options)
             ? c.options.map(o => typeof o === "string" ? { value: o, label: o } : { value: String(o.value), label: String(o.label || o.value) })
             : [],
-          custom: true
+          custom: true,
+          deletable: dynamic.includes(c)
         });
       }
       return [...base, ...extras];
@@ -2076,18 +2526,14 @@
         case "status": return row.rec.status;
         case "pic": return row.rec.pic || "";
         case "note": return row.rec.note || "";
-        case "code": return f.code !== undefined ? String(f.code) : String(row.item.code || row.item.id);
-        case "title": return f.title !== undefined ? String(f.title) : String(row.item.title || "");
-        case "action": return f.action !== undefined ? String(f.action) : String(row.step.action || "");
-        case "ownerId": return f.ownerId !== undefined ? String(f.ownerId) : String(row.step.ownerId || "");
-        case "category": return f.category !== undefined ? String(f.category) : String(row.item.category || "");
-        case "urgency": return f.urgency !== undefined ? String(f.urgency) : String(row.item.urgency || "");
-        case "deadline": return f.deadline !== undefined ? String(f.deadline) : String(row.item.deadline || "");
-        case "tags": {
-          if (Array.isArray(f.tags)) return f.tags;
-          if (typeof f.tags === "string") return f.tags.split(",").map(s => s.trim()).filter(Boolean);
-          return Array.isArray(row.item.tags) ? row.item.tags : [];
-        }
+        case "code": return String(row.item.code || row.item.id);
+        case "title": return String(row.item.title || "");
+        case "action": return String(row.step.action || "");
+        case "ownerId": return String(row.step.ownerId || "");
+        case "category": return String(row.item.category || "");
+        case "urgency": return String(row.item.urgency || "");
+        case "deadline": return String(row.item.deadline || "");
+        case "tags": return Array.isArray(row.item.tags) ? row.item.tags : [];
         default:
           return f[col.id] !== undefined ? f[col.id] : "";
       }
@@ -2112,12 +2558,12 @@
     function formatNumericValue(num, col) {
       if (!Number.isFinite(num)) return "-";
       const rounded = Math.round(num * 100) / 100;
-      if (col.type === "percent") return `${rounded.toLocaleString()}%`;
+      if (col.type === "percent") return `${rounded.toLocaleString(T.numberLocale)}%`;
       if (col.type === "currency") {
         const cur = col.currency ? `${col.currency} ` : "";
-        return `${cur}${rounded.toLocaleString()}`;
+        return `${cur}${rounded.toLocaleString(T.numberLocale)}`;
       }
-      return rounded.toLocaleString();
+      return rounded.toLocaleString(T.numberLocale);
     }
 
     function getDefaultAggForCol(col) {
@@ -2387,42 +2833,482 @@
       } else {
         nextVal = String(rawVal || "").trim();
       }
-      saveTask(taskKey, { fields: { [colId]: nextVal } });
+      if (nextVal === "" && ["title", "code", "action"].includes(colId)) {
+        render(); // these cannot be empty, so show the saved value again
+        return;
+      }
+      saveRowFields(taskKey, { [colId]: nextVal });
     }
 
-    function exportTableDelimited(rows, cols, delimiter, download) {
-      const escapeCell = (val) => {
-        const s = String(val === null || val === undefined ? "" : val);
-        if (delimiter === ",") {
-          return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    function xmlEscape(str) {
+      return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function excelColLetter(indexZeroBased) {
+      let n = indexZeroBased + 1;
+      let out = "";
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        out = String.fromCharCode(65 + rem) + out;
+        n = Math.floor((n - 1) / 26);
+      }
+      return out;
+    }
+
+    function crc32Bytes(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let j = 0; j < 8; j++) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
         }
-        return s.replace(/[\t\n\r]+/g, " ");
-      };
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipStore(entries) {
+      const encoder = new TextEncoder();
+      const files = entries.map(e => ({
+        nameBytes: encoder.encode(e.name),
+        dataBytes: e.data instanceof Uint8Array ? e.data : encoder.encode(String(e.data))
+      }));
+
+      let offset = 0;
+      const localParts = [];
+      const centralParts = [];
+
+      for (const f of files) {
+        const crc = crc32Bytes(f.dataBytes);
+        const size = f.dataBytes.length;
+        const nameLen = f.nameBytes.length;
+
+        const lh = new Uint8Array(30 + nameLen);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameLen, true);
+        lv.setUint16(28, 0, true);
+        lh.set(f.nameBytes, 30);
+        localParts.push(lh, f.dataBytes);
+
+        const ch = new Uint8Array(46 + nameLen);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameLen, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(f.nameBytes, 46);
+        centralParts.push(ch);
+
+        offset += lh.length + size;
+      }
+
+      const centralStart = offset;
+      let centralSize = 0;
+      for (const cp of centralParts) centralSize += cp.length;
+
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, centralStart, true);
+      ev.setUint16(20, 0, true);
+
+      const totalLen = centralStart + centralSize + eocd.length;
+      const out = new Uint8Array(totalLen);
+      let cursor = 0;
+      for (const part of [...localParts, ...centralParts, eocd]) {
+        out.set(part, cursor);
+        cursor += part.length;
+      }
+      return out;
+    }
+
+    function buildTableXlsxBytes(rows, cols) {
+      const sheetName = String(CONFIG.project.title || "Checklist")
+        .replace(/[\\/?*[\]:]/g, " ")
+        .trim()
+        .slice(0, 31) || "Checklist";
+
+      const colWidths = cols.map((c, idx) => {
+        let maxLen = String(c.label || "").length + 3;
+        for (const r of rows) {
+          const disp = formatCellDisplay(getCellValue(r, c), c);
+          if (disp.length + 2 > maxLen) maxLen = disp.length + 2;
+        }
+        return `<col min="${idx + 1}" max="${idx + 1}" width="${Math.min(48, Math.max(10, maxLen))}" customWidth="1"/>`;
+      }).join("");
+
+      const inlineStrCell = (ref, text, styleIdx) =>
+        `<c r="${ref}" t="inlineStr" s="${styleIdx}"><is><t xml:space="preserve">${xmlEscape(text)}</t></is></c>`;
+      const numCell = (ref, num, styleIdx, formula = "") =>
+        `<c r="${ref}" s="${styleIdx}">${formula ? `<f>${xmlEscape(formula)}</f>` : ""}<v>${num}</v></c>`;
+
+      const sheetRows = [];
+      sheetRows.push(`<row r="1">${cols.map((c, cIdx) => inlineStrCell(`${excelColLetter(cIdx)}1`, c.label, 1)).join("")}</row>`);
+
+      rows.forEach((r, rIdx) => {
+        const excelRow = rIdx + 2;
+        const cells = cols.map((c, cIdx) => {
+          const ref = `${excelColLetter(cIdx)}${excelRow}`;
+          const raw = getCellValue(r, c);
+          if (c.type === "number" || c.type === "currency" || c.type === "percent") {
+            if (raw !== "" && raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
+              return numCell(ref, Number(raw), 0);
+            }
+            return inlineStrCell(ref, "", 0);
+          }
+          return inlineStrCell(ref, formatCellDisplay(raw, c), 0);
+        }).join("");
+        sheetRows.push(`<row r="${excelRow}">${cells}</row>`);
+      });
+
+      const footerRowNum = rows.length + 2;
+      const lastDataRow = rows.length + 1;
+      const footerCells = cols.map((c, cIdx) => {
+        const colLet = excelColLetter(cIdx);
+        const ref = `${colLet}${footerRowNum}`;
+        const agg = state.tableAggs[c.id] || getDefaultAggForCol(c);
+        const val = computeAggregate(rows, c, agg);
+        if ((c.type === "number" || c.type === "currency" || c.type === "percent") && rows.length > 0) {
+          const rangeRef = `${colLet}2:${colLet}${lastDataRow}`;
+          const nums = rows.map(r => getCellValue(r, c)).filter(v => v !== "" && v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
+          if (nums.length > 0) {
+            const sum = nums.reduce((a, b) => a + b, 0);
+            const sorted = [...nums].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            const med = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+            if (agg === "sum") return numCell(ref, sum, 2, `SUM(${rangeRef})`);
+            if (agg === "avg") return numCell(ref, sum / nums.length, 2, `AVERAGE(${rangeRef})`);
+            if (agg === "median") return numCell(ref, med, 2, `MEDIAN(${rangeRef})`);
+            if (agg === "min") return numCell(ref, sorted[0], 2, `MIN(${rangeRef})`);
+            if (agg === "max") return numCell(ref, sorted[sorted.length - 1], 2, `MAX(${rangeRef})`);
+            if (agg === "range") return numCell(ref, sorted[sorted.length - 1] - sorted[0], 2, `MAX(${rangeRef})-MIN(${rangeRef})`);
+          }
+        }
+        return inlineStrCell(ref, val ? `${agg}: ${val}` : "", 2);
+      }).join("");
+      sheetRows.push(`<row r="${footerRowNum}">${footerCells}</row>`);
+
+      const worksheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <cols>${colWidths}</cols>
+  <sheetData>${sheetRows.join("")}</sheetData>
+</worksheet>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF14365D"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF14365D"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEEF3F9"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border><left style="thin"><color rgb="FFDFE4EC"/></left><right style="thin"><color rgb="FFDFE4EC"/></right><top style="thin"><color rgb="FFDFE4EC"/></top><bottom style="thin"><color rgb="FFDFE4EC"/></bottom><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="${xmlEscape(sheetName)}" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+      const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+      return buildZipStore([
+        { name: "[Content_Types].xml", data: contentTypesXml },
+        { name: "_rels/.rels", data: rootRelsXml },
+        { name: "xl/workbook.xml", data: workbookXml },
+        { name: "xl/_rels/workbook.xml.rels", data: workbookRelsXml },
+        { name: "xl/styles.xml", data: stylesXml },
+        { name: "xl/worksheets/sheet1.xml", data: worksheetXml }
+      ]);
+    }
+
+    function exportTableXlsx(rows, cols) {
+      const bytes = buildTableXlsxBytes(rows, cols);
+      const blob = new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${CONFIG.project.slug}-table.xlsx`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(T.toastXlsxExported);
+    }
+
+    function copyTableTsv(rows, cols) {
+      const clean = (val) => String(val === null || val === undefined ? "" : val).replace(/[\t\n\r]+/g, " ");
       const lines = [];
-      lines.push(cols.map(c => escapeCell(c.label)).join(delimiter));
+      lines.push(cols.map(c => clean(c.label)).join("\t"));
       for (const r of rows) {
-        lines.push(cols.map(c => escapeCell(formatCellDisplay(getCellValue(r, c), c))).join(delimiter));
+        lines.push(cols.map(c => clean(formatCellDisplay(getCellValue(r, c), c))).join("\t"));
       }
       lines.push(cols.map(c => {
         const agg = state.tableAggs[c.id] || getDefaultAggForCol(c);
         const val = computeAggregate(rows, c, agg);
-        return escapeCell(val ? `${agg}: ${val}` : "");
-      }).join(delimiter));
+        return clean(val ? `${agg}: ${val}` : "");
+      }).join("\t"));
+      navigator.clipboard?.writeText(lines.join("\n"))
+        .then(() => showToast(T.toastTsvCopied))
+        .catch(() => showToast(T.toastClipboardBlocked));
+    }
 
-      const out = lines.join("\n");
-      if (download) {
-        const blob = new Blob([out], { type: "text/csv;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `${CONFIG.project.slug}-table.csv`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast(T.toastCsvExported);
-      } else {
-        navigator.clipboard?.writeText(out)
-          .then(() => showToast(T.toastTsvCopied))
-          .catch(() => showToast(T.toastClipboardBlocked));
+    function hideCellTooltip() {
+      const tip = document.getElementById("cellTooltip");
+      if (tip) tip.classList.remove("show");
+    }
+
+    function placeTooltip(tip, targetEl, centered) {
+      tip.classList.toggle("tip-action", centered);
+      tip.classList.add("show");
+      const rect = targetEl.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      const wanted = centered ? rect.left + rect.width / 2 - tipRect.width / 2 : rect.left;
+      const left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, wanted));
+      let top = rect.bottom + 6;
+      if (top + tipRect.height > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - tipRect.height - 6);
       }
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    // Icon buttons explain themselves on hover and on keyboard focus. Touch screens show the name instead.
+    function bindTooltips() {
+      const tip = document.getElementById("cellTooltip");
+      const show = (e) => {
+        const target = e.target.closest ? e.target : null;
+        const btn = target && target.closest("[data-tip]");
+        if (btn) {
+          if (e.pointerType === "touch" || (e.type === "focusin" && !btn.matches(":focus-visible"))) return;
+          const name = document.createElement("strong");
+          name.textContent = btn.getAttribute("aria-label");
+          tip.replaceChildren(name, btn.dataset.tip);
+          placeTooltip(tip, btn, true);
+          return;
+        }
+        const cell = target && target.closest(".grid-cell-ctrl");
+        if (cell && e.type === "pointerover" && e.pointerType !== "touch" && document.activeElement !== cell) maybeShowCellTooltip(cell);
+        else hideCellTooltip();
+      };
+      document.addEventListener("pointerover", show);
+      document.addEventListener("focusin", show);
+      for (const ev of ["focusout", "click", "keydown"]) document.addEventListener(ev, hideCellTooltip, true);
+      window.addEventListener("scroll", hideCellTooltip, { passive: true, capture: true });
+    }
+
+    // Icons: Tabler 3.31.0, MIT license (https://tabler.io/icons).
+    const ICONS = {
+      "add-row": "M20 6v4a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1z M12 15l0 4 M14 17l-4 0",
+      "add-col": "M6 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z M15 12l4 0 M17 10l0 4",
+      "columns": "M3 3m0 1a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1zm6 -1v18m6 -18v18",
+      "compact": "M4 3h16 M4 9h16 M4 15h16 M4 21h16",
+      "comfortable": "M4 20h16 M4 12h16 M4 4h16",
+      "clear-filters": "M8 4h12v2.172a2 2 0 0 1 -.586 1.414l-3.914 3.914m-.5 3.5v4l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227 M3 3l18 18",
+      "xlsx": "M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z M8 11h8v7h-8z M8 15h8 M11 11v7",
+      "copy": "M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1",
+      "maximize": "M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2",
+      "minimize": "M15 19v-2a2 2 0 0 1 2 -2h2 M15 5v2a2 2 0 0 0 2 2h2 M5 15h2a2 2 0 0 1 2 2v2 M5 9h2a2 2 0 0 0 2 -2v-2",
+      "bulk-done": "M7 12l5 5l10 -10 M2 12l5 5m5 -5l5 -5",
+      "bulk-open": "M9 14l-4 -4l4 -4 M5 10h11a4 4 0 1 1 0 8h-1",
+      "close": "M18 6l-12 12 M6 6l12 12",
+      "trash": "M4 7l16 0 M10 11l0 6 M14 11l0 6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"
+    };
+
+    function iconButton(action, icon, name, tip, extraClass = "", attr = "data-table-action") {
+      return `<button class="btn btn-sm icon-btn ${extraClass}" type="button" ${attr}="${escapeHtml(action)}" data-tip="${escapeHtml(tip)}" aria-label="${escapeHtml(name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[icon]}"/></svg><span class="icon-btn-text">${escapeHtml(name)}</span></button>`;
+    }
+
+    function maybeShowCellTooltip(targetEl) {
+      const tip = document.getElementById("cellTooltip");
+      if (!tip || !targetEl) return;
+      const fullText = (targetEl.dataset.fullText || targetEl.value || "").trim();
+      if (!fullText) {
+        hideCellTooltip();
+        return;
+      }
+      const isTruncated =
+        (targetEl.tagName === "INPUT" && targetEl.scrollWidth > targetEl.clientWidth + 2) ||
+        (targetEl.tagName === "SELECT" && fullText.length > 16) ||
+        fullText.length > 26;
+      if (!isTruncated) {
+        hideCellTooltip();
+        return;
+      }
+      tip.textContent = fullText;
+      placeTooltip(tip, targetEl, false);
+    }
+
+    function openRowDetailModal(taskKey) {
+      const meta = findTaskMetaByKey(taskKey);
+      if (!meta) return;
+      hideCellTooltip();
+      state.editingDetailKey = taskKey;
+      const { item, step, idx } = meta;
+      const rec = getTaskRecord(item, step, idx);
+      const row = { item, step, idx, key: taskKey, rec };
+      const allCols = getTableColumns();
+      const customCols = allCols.filter(c => c.custom);
+      const kanbanCols = getKanbanColumns();
+
+      const codeVal = getCellValue(row, { id: "code", type: "text" });
+      document.getElementById("rowDetailModalTitle").textContent = `${T.tableRowDetailTitle} (${codeVal})`;
+      const auditBadge = document.getElementById("rowDetailAuditBadge");
+      if (rec.by && rec.at) {
+        auditBadge.textContent = `${T.updatedBy} ${rec.by} ${T.updatedAt} ${new Date(rec.at).toLocaleString(T.numberLocale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
+        auditBadge.style.display = "inline-flex";
+      } else {
+        auditBadge.style.display = "none";
+      }
+
+      document.getElementById("detailCode").value = codeVal;
+      document.getElementById("detailDone").checked = Boolean(rec.done);
+      document.getElementById("detailStatus").innerHTML = kanbanCols.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === rec.status ? "selected" : ""}>${escapeHtml(c.label)}</option>`
+      ).join("");
+      document.getElementById("detailTitle").value = getCellValue(row, { id: "title", type: "text" });
+      document.getElementById("detailAction").value = getCellValue(row, { id: "action", type: "text" });
+
+      const curOwner = getCellValue(row, { id: "ownerId", type: "select" });
+      document.getElementById("detailOwner").innerHTML = (CONFIG.owners || []).map(o =>
+        `<option value="${escapeHtml(o.id)}" ${o.id === curOwner ? "selected" : ""}>${escapeHtml(o.name)}</option>`
+      ).join("");
+      const curCat = getCellValue(row, { id: "category", type: "select" });
+      document.getElementById("detailCategory").innerHTML = (CONFIG.categories || []).map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === curCat ? "selected" : ""}>${escapeHtml(c.title)}</option>`
+      ).join("");
+      const curUrg = getCellValue(row, { id: "urgency", type: "select" });
+      document.getElementById("detailUrgency").innerHTML = `
+        <option value="" ${curUrg === "" ? "selected" : ""}>${escapeHtml(T.tablePriorityNormal)}</option>
+        <option value="soon" ${curUrg === "soon" ? "selected" : ""}>${escapeHtml(T.soon)}</option>
+        <option value="urgent" ${curUrg === "urgent" ? "selected" : ""}>${escapeHtml(T.urgent)}</option>
+      `;
+      document.getElementById("detailDeadline").value = getCellValue(row, { id: "deadline", type: "date" });
+      document.getElementById("detailPic").value = rec.pic || "";
+      const tagsArr = getCellValue(row, { id: "tags", type: "tags" });
+      document.getElementById("detailTags").value = Array.isArray(tagsArr) ? tagsArr.join(", ") : "";
+      document.getElementById("detailNote").value = rec.note || "";
+
+      const customWrap = document.getElementById("detailCustomFieldsWrap");
+      if (customCols.length) {
+        customWrap.innerHTML = `<div class="detail-grid-2">${customCols.map(col => {
+          const val = getCellValue(row, col);
+          if (col.type === "select") {
+            const opts = col.options || [];
+            return `
+              <div class="field">
+                <label for="detail_${escapeHtml(col.id)}">${escapeHtml(col.label)}</label>
+                <select id="detail_${escapeHtml(col.id)}" data-detail-custom="${escapeHtml(col.id)}">
+                  <option value="">-</option>
+                  ${opts.map(o => `<option value="${escapeHtml(o.value)}" ${o.value === String(val || "") ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
+                </select>
+              </div>
+            `;
+          }
+          const inpType = (col.type === "number" || col.type === "currency" || col.type === "percent") ? "number" : "text";
+          return `
+            <div class="field">
+              <label for="detail_${escapeHtml(col.id)}">${escapeHtml(col.label)}</label>
+              <input id="detail_${escapeHtml(col.id)}" type="${inpType}" ${inpType === "number" ? 'step="any"' : ""} data-detail-custom="${escapeHtml(col.id)}" value="${escapeHtml(val === null || val === undefined ? "" : String(val))}" />
+            </div>
+          `;
+        }).join("")}</div>`;
+      } else {
+        customWrap.innerHTML = "";
+      }
+
+      renderDetailLinks(item);
+      document.getElementById("btnDeleteRow").style.display = isCustomItem(item.id) ? "" : "none";
+      document.getElementById("rowDetailModal").classList.add("open");
+      document.getElementById("detailTitle").focus();
+    }
+
+    function renderDetailLinks(item) {
+      const slots = getItemLinkSlots(item);
+      const linksWrap = document.getElementById("detailLinksWrap");
+      const linksList = document.getElementById("detailLinksList");
+      if (slots.length) {
+        linksWrap.style.display = "block";
+        linksList.innerHTML = slots.map(slot => {
+          const res = resolveLinkSlot(slot);
+          return `
+            <span class="doc-link-group">
+              ${res.url ? `<a class="doc-link ${res.isFinal ? "final" : ""}" href="${escapeHtml(res.url)}" target="_blank" rel="noopener noreferrer">${res.isFinal ? escapeHtml(T.finalTag) : ""}${escapeHtml(res.label)}</a>` : ""}
+              <button class="btn btn-sm" type="button" data-detail-edit-item="${escapeHtml(item.id)}" data-detail-edit-link="${escapeHtml(slot.linkKey)}">${res.url ? escapeHtml(T.editLink) : escapeHtml(T.addLink)}</button>
+            </span>
+          `;
+        }).join("");
+      } else {
+        linksWrap.style.display = "none";
+      }
+    }
+
+    function closeRowDetailModal() {
+      state.editingDetailKey = null;
+      document.getElementById("rowDetailModal").classList.remove("open");
     }
 
     function closeTablePopover() {
@@ -2513,6 +3399,9 @@
         </div>
       `;
       pop.classList.add("open");
+      for (const [id, name] of [["popMin", T.tableFilterMin], ["popMax", T.tableFilterMax], ["popQuery", T.tableFilterContains], ["popEmptyMode", T.ariaEmptyMode]]) {
+        document.getElementById(id)?.setAttribute("aria-label", `${col.label}: ${name}`);
+      }
 
       document.getElementById("popResetBtn").onclick = () => {
         delete state.tableFilters[colId];
@@ -2549,19 +3438,20 @@
       const pop = document.getElementById("tablePopover");
       const rect = anchorEl.getBoundingClientRect();
       const left = Math.min(window.innerWidth - 260, Math.max(12, rect.left));
-      const top = Math.min(window.innerHeight - 320, rect.bottom + 6);
       pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
       state.openPopover = { type: "columns" };
 
       pop.innerHTML = `
         <h4>${escapeHtml(T.tableColumnsBtn)}</h4>
-        <div class="popover-list">
+        <div class="popover-list popover-list-tall">
           ${cols.map(c => `
-            <label class="popover-opt">
-              <input type="checkbox" data-toggle-col="${escapeHtml(c.id)}" ${!state.tableHiddenCols[c.id] ? "checked" : ""} ${c.id === "code" ? "disabled" : ""} />
-              <span>${escapeHtml(c.label)}</span>
-            </label>
+            <div class="popover-row">
+              <label class="popover-opt">
+                <input type="checkbox" data-toggle-col="${escapeHtml(c.id)}" ${!state.tableHiddenCols[c.id] ? "checked" : ""} ${c.id === "code" ? "disabled" : ""} />
+                <span>${escapeHtml(c.label)}</span>
+              </label>
+              ${c.deletable ? iconButton(c.id, "trash", `${T.tableDeleteCol}: ${c.label}`, T.tipDeleteCol, "btn-danger", "data-delete-col") : ""}
+            </div>
           `).join("")}
         </div>
         <div class="popover-actions">
@@ -2570,6 +3460,7 @@
         </div>
       `;
       pop.classList.add("open");
+      pop.style.top = `${Math.max(12, Math.min(window.innerHeight - pop.offsetHeight - 12, rect.bottom + 6))}px`;
 
       pop.onchange = (e) => {
         if (e.target.dataset.toggleCol) {
@@ -2578,6 +3469,9 @@
           render();
         }
       };
+      pop.querySelectorAll("[data-delete-col]").forEach(btn => {
+        btn.onclick = () => { closeTablePopover(); deleteCustomColumn(btn.dataset.deleteCol); };
+      });
       document.getElementById("popShowAllCols").onclick = () => {
         state.tableHiddenCols = {};
         closeTablePopover();
@@ -2588,7 +3482,7 @@
 
     function openAddRowModal() {
       const cols = getKanbanColumns();
-      document.getElementById("newRowCode").value = `T${getEffectiveItems().length + 1}`;
+      document.getElementById("newRowCode").value = nextRowCode();
       document.getElementById("newRowTitle").value = "";
       document.getElementById("newRowAction").value = "";
       document.getElementById("newRowDeadline").value = "";
@@ -2647,9 +3541,9 @@
             <option value="urgent">${escapeHtml(T.urgent)}</option>
           </select>
           <input class="inline-input" id="bulkPicInput" type="text" style="width:155px;" placeholder="${escapeHtml(T.tableBulkPicPlaceholder)}" />
-          <button class="btn btn-sm" type="button" data-table-action="bulk-done">${escapeHtml(T.markAllDone)}</button>
-          <button class="btn btn-sm" type="button" data-table-action="bulk-open">${escapeHtml(T.markAllOpen)}</button>
-          <button class="btn btn-sm" type="button" data-table-action="bulk-clear">${escapeHtml(T.tableBulkClear)}</button>
+          ${iconButton("bulk-done", "bulk-done", T.markAllDone, T.tipBulkDone)}
+          ${iconButton("bulk-open", "bulk-open", T.markAllOpen, T.tipBulkOpen)}
+          ${iconButton("bulk-clear", "close", T.tableBulkClear, T.tipBulkClear)}
         </div>
       ` : "";
 
@@ -2658,18 +3552,18 @@
         <div class="grid-toolbar">
           <div class="grid-toolbar-group">
             ${state.tableFullscreen ? `<span class="grid-fs-title">${escapeHtml(CONFIG.project.title || "")}</span>` : ""}
-            <button class="btn btn-primary btn-sm" type="button" data-table-action="add-row">${escapeHtml(T.tableAddRow)}</button>
-            <button class="btn btn-sm" type="button" data-table-action="add-col">${escapeHtml(T.tableAddCol)}</button>
-            <button class="btn btn-sm" type="button" data-table-action="col-picker">${escapeHtml(T.tableColumnsBtn)} (${visibleCols.length}/${allCols.length})</button>
-            <button class="btn btn-sm" type="button" data-table-action="toggle-compact">${escapeHtml(state.tableCompact ? T.tableComfortable : T.tableCompact)}</button>
-            ${activeFilterCount ? `<button class="btn btn-sm" type="button" data-table-action="clear-filters">${escapeHtml(T.tableClearFilters)} (${activeFilterCount})</button>` : ""}
+            ${iconButton("add-row", "add-row", T.tableAddRow, T.tipAddRow, "btn-primary")}
+            ${iconButton("add-col", "add-col", T.tableAddCol, T.tipAddCol)}
+            ${iconButton("col-picker", "columns", T.tableColumnsBtn, fillText(T.tipColumns, { shown: visibleCols.length, total: allCols.length }))}
+            ${iconButton("toggle-compact", state.tableCompact ? "comfortable" : "compact", state.tableCompact ? T.tableComfortable : T.tableCompact, T.tipDensity)}
+            ${activeFilterCount ? `${iconButton("clear-filters", "clear-filters", T.tableClearFilters, fillText(T.tipClearFilters, { count: activeFilterCount }))}` : ""}
           </div>
           <div class="grid-toolbar-group">
             ${state.tableFullscreen ? `<input id="gridFsSearchInput" class="inline-input" type="search" style="width:190px;" placeholder="${escapeHtml(T.searchPlaceholder)}" value="${escapeHtml(state.search)}" />` : ""}
             <span class="grid-count-info">${escapeHtml(T.tableShowingPrefix)} ${rows.length} ${escapeHtml(T.tableShowingOf)} ${allTaskCount} ${escapeHtml(T.tableShowingRows)}</span>
-            <button class="btn btn-sm" type="button" data-table-action="export-csv">${escapeHtml(T.tableExportCsv)}</button>
-            <button class="btn btn-sm" type="button" data-table-action="copy-tsv">${escapeHtml(T.tableCopyTsv)}</button>
-            <button class="btn btn-sm ${state.tableFullscreen ? "btn-primary" : ""}" type="button" data-table-action="toggle-fullscreen">${escapeHtml(state.tableFullscreen ? T.tableExitFullScreen : T.tableFullScreen)}</button>
+            ${iconButton("export-xlsx", "xlsx", T.tableExportXlsx, T.tipExportXlsx)}
+            ${iconButton("copy-tsv", "copy", T.tableCopyTsv, T.tipCopyTsv)}
+            ${iconButton("toggle-fullscreen", state.tableFullscreen ? "minimize" : "maximize", state.tableFullscreen ? T.tableExitFullScreen : T.tableFullScreen, state.tableFullscreen ? T.tipExitFullScreen : T.tipFullScreen, state.tableFullscreen ? "btn-primary" : "")}
           </div>
         </div>
         ${bulkBar}
@@ -2718,15 +3612,20 @@
                       const cellClass = `${stickyClass} ${isMissingPic ? "grid-cell-missing" : ""}`.trim();
                       const commonAttrs = `data-grid-key="${escapeHtml(row.key)}" data-grid-col="${escapeHtml(col.id)}" data-row-idx="${rIdx}" data-col-idx="${cIdx}"`;
 
+                      if (col.id === "code") {
+                        const codeStr = String(val || "");
+                        return `<td class="${cellClass}"><button class="code-open-btn" type="button" data-open-row-detail="${escapeHtml(row.key)}" title="${escapeHtml(T.tableOpenDetailHint)}">${escapeHtml(codeStr)}</button></td>`;
+                      }
                       if (col.type === "boolean") {
                         return `<td class="${cellClass}" style="text-align:center;"><input class="subtask-check grid-cell-ctrl" type="checkbox" ${commonAttrs} ${val ? "checked" : ""} /></td>`;
                       }
                       if (col.type === "select") {
                         const opts = col.options || [];
                         const hasCurrent = opts.some(o => o.value === String(val || ""));
+                        const dispText = formatCellDisplay(val, col);
                         return `
                           <td class="${cellClass}">
-                            <select class="grid-select grid-cell-ctrl" ${commonAttrs}>
+                            <select class="grid-select grid-cell-ctrl" ${commonAttrs} data-full-text="${escapeHtml(dispText)}">
                               ${!hasCurrent ? `<option value="${escapeHtml(val || "")}" selected>${escapeHtml(val || "-")}</option>` : ""}
                               ${opts.map(o => `<option value="${escapeHtml(o.value)}" ${o.value === String(val || "") ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
                             </select>
@@ -2740,9 +3639,10 @@
                       const strVal = col.type === "tags"
                         ? (Array.isArray(val) ? val.join(", ") : String(val || ""))
                         : (val === null || val === undefined ? "" : String(val));
+                      const dispFull = formatCellDisplay(val, col) || strVal;
                       return `
                         <td class="${cellClass}">
-                          <input class="grid-input grid-cell-ctrl ${extraClass}" type="${inputType}" ${inputType === "number" ? 'step="any"' : ""} ${commonAttrs} data-orig-val="${escapeHtml(strVal)}" value="${escapeHtml(strVal)}" />
+                          <input class="grid-input grid-cell-ctrl ${extraClass}" type="${inputType}" ${inputType === "number" ? 'step="any"' : ""} ${commonAttrs} data-full-text="${escapeHtml(dispFull)}" data-orig-val="${escapeHtml(strVal)}" value="${escapeHtml(strVal)}" />
                         </td>
                       `;
                     }).join("")}
@@ -2752,7 +3652,7 @@
             </tbody>
             <tfoot>
               <tr>
-                <td class="col-sticky-0" title="Aggregate">Σ</td>
+                <td class="col-sticky-0" title="${escapeHtml(T.tableAggTitle)}">Σ</td>
                 ${visibleCols.map((col, cIdx) => {
                   const aggType = state.tableAggs[col.id] || getDefaultAggForCol(col);
                   const aggOpts = getAggOptionsForCol(col);
@@ -2905,7 +3805,7 @@
           (item.assignments || []).forEach((a, idx) => {
             if (a.ownerId !== ownerId) return;
             const rec = getTaskRecord(item, a, idx);
-            const mark = rec.done ? "[DONE]" : "[OPEN]";
+            const mark = rec.done ? T.summaryDone : T.summaryOpen;
             const pic = rec.pic ? ` (PIC: ${rec.pic})` : "";
             const note = rec.note ? ` - ${rec.note}` : "";
             const actionText = (rec.fields && rec.fields.action) || a.action;
@@ -2936,7 +3836,7 @@
       const d = Math.floor(diff / 86400000);
       const h = Math.floor((diff % 86400000) / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
-      return `${d}d ${h}h ${m}m`;
+      return fillText(d ? T.countdownDays : T.countdownHours, { d, h, m });
     }
 
     function updateCountdowns() {
@@ -2971,6 +3871,8 @@
     function closeLinkModal() {
       state.editingSlot = null;
       document.getElementById("linkModal").classList.remove("open");
+      const detail = state.editingDetailKey && findTaskMetaByKey(state.editingDetailKey);
+      if (detail) renderDetailLinks(detail.item);
     }
 
     function bindStaticLabels() {
@@ -3003,9 +3905,29 @@
       document.getElementById("newColTypeText").textContent = T.tableAddColType;
       document.getElementById("newColCurrencyText").textContent = T.tableAddColCurrency;
       document.getElementById("newColOptionsText").textContent = T.tableAddColOptions;
+      document.getElementById("newColOptions").placeholder = T.tableAddColOptionsPlaceholder;
+      const typeLabels = { number: T.colTypeNumber, currency: T.colTypeCurrency, percent: T.colTypePercent, text: T.colTypeText, date: T.colTypeDate, select: T.colTypeSelect };
+      for (const opt of document.getElementById("newColType").options) opt.textContent = typeLabels[opt.value];
       document.getElementById("btnCancelAddCol").textContent = T.modalCancel;
       document.getElementById("btnSubmitAddCol").textContent = T.tableAddColSubmit;
+      document.getElementById("detailCodeLabel").textContent = T.tableColCode;
+      document.getElementById("detailStatusLabel").textContent = T.tableColStatus;
+      document.getElementById("detailDoneLabel").textContent = T.tableColDone;
+      document.getElementById("detailTitleLabel").textContent = T.tableColTitle;
+      document.getElementById("detailActionLabel").textContent = T.tableColAction;
+      document.getElementById("detailOwnerLabel").textContent = T.tableColOwner;
+      document.getElementById("detailCategoryLabel").textContent = T.tableColCategory;
+      document.getElementById("detailUrgencyLabel").textContent = T.tableColUrgency;
+      document.getElementById("detailDeadlineLabel").textContent = T.tableColDeadline;
+      document.getElementById("detailPicLabel").textContent = T.tableColPic;
+      document.getElementById("detailTagsLabel").textContent = T.tableColTags;
+      document.getElementById("detailNoteLabel").textContent = T.tableColNote;
+      document.getElementById("detailLinksLabel").textContent = T.tableRowDetailLinks;
+      document.getElementById("btnCancelRowDetail").textContent = T.modalCancel;
+      document.getElementById("btnSaveRowDetail").textContent = T.tableRowDetailSave;
+      document.getElementById("btnDeleteRow").textContent = T.tableDeleteRow;
       document.getElementById("searchInput").placeholder = T.searchPlaceholder;
+      document.getElementById("searchInput").setAttribute("aria-label", T.searchPlaceholder);
       document.getElementById("btnBackTop").textContent = T.backTop;
       document.getElementById("linkUrlLabel").textContent = T.modalUrlLabel;
       document.getElementById("linkTitleLabel").textContent = T.modalLabelLabel;
@@ -3106,6 +4028,13 @@
       document.getElementById("top").classList.remove("locked");
     }
 
+    // Syncing redraws the page, so it waits while someone is typing in a cell or dragging a card.
+    function syncWhenIdle() {
+      const el = document.activeElement;
+      if (state.dragging || (el && el.closest("#contentArea") && el.matches("input, select, textarea"))) return;
+      syncFromServer(true);
+    }
+
     async function checkAuthAndStart() {
       if (AUTH_MODE === "none" || !USE_CLOUD_API) {
         hideAuthGate();
@@ -3116,7 +4045,7 @@
         render();
         syncFromServer(true);
         if (USE_CLOUD_API && !state.syncTimer) {
-          state.syncTimer = setInterval(() => syncFromServer(true), SYNC_INTERVAL_MS);
+          state.syncTimer = setInterval(syncWhenIdle, SYNC_INTERVAL_MS);
         }
         return;
       }
@@ -3132,7 +4061,7 @@
           hideAuthGate();
           const ok = await syncFromServer(true);
           if (ok && !state.syncTimer) {
-            state.syncTimer = setInterval(() => syncFromServer(true), SYNC_INTERVAL_MS);
+            state.syncTimer = setInterval(syncWhenIdle, SYNC_INTERVAL_MS);
           }
           return;
         }
@@ -3166,7 +4095,7 @@
             body: JSON.stringify({ email })
           });
           const data = await res.json();
-          if (!res.ok || !data.ok) throw new Error(data.error || "Failed to send code.");
+          if (!res.ok || !data.ok) throw new Error(serverMessage(data, "Failed to send code."));
           state.pendingOtpEmail = email;
           const info = document.getElementById("authInfoMsg");
           info.textContent = `${T.authOtpSentPrefix}${email}${T.authOtpSentSuffix}`;
@@ -3191,7 +4120,7 @@
             body: JSON.stringify({ email: state.pendingOtpEmail, code })
           });
           const data = await res.json();
-          if (!res.ok || !data.ok) throw new Error(data.error || "Invalid code.");
+          if (!res.ok || !data.ok) throw new Error(serverMessage(data, "Invalid code."));
           state.pendingOtpEmail = "";
           document.getElementById("authOtpCodeInput").value = "";
           await checkAuthAndStart();
@@ -3214,7 +4143,7 @@
             body: JSON.stringify({ email, code })
           });
           const data = await res.json();
-          if (!res.ok || !data.ok) throw new Error(data.error || "Invalid code.");
+          if (!res.ok || !data.ok) throw new Error(serverMessage(data, "Invalid code."));
           document.getElementById("authTotpCodeInput").value = "";
           await checkAuthAndStart();
         } catch (err) {
@@ -3226,13 +4155,45 @@
         try {
           await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
         } catch (e) {}
-        state.authEmail = "";
-        state.records = {};
-        state.links = {};
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        updateAuthUserBadge();
-        showAuthGate("");
-        showToast(T.toastSignedOut);
+        location.reload(); // drops the private board from page memory
+      };
+    }
+
+    // Redrawing removes the focused input. Text edits are therefore saved after the click or Tab has finished,
+    // and focus returns to the cell the user moved to.
+    function deferTextCommits(area) {
+      const commit = area.onchange;
+      let pressed = false;
+      let queue = [];
+      const focusTarget = () => {
+        const d = document.activeElement?.dataset || {};
+        if (d.gridKey) return `[data-grid-key="${CSS.escape(d.gridKey)}"][data-grid-col="${CSS.escape(d.gridCol)}"]`;
+        if (d.taskPic) return `[data-task-pic="${CSS.escape(d.taskPic)}"]`;
+        if (d.taskNote) return `[data-task-note="${CSS.escape(d.taskNote)}"]`;
+        return "";
+      };
+      const flush = () => {
+        if (pressed || !queue.length) return;
+        const selector = focusTarget();
+        const pending = queue;
+        queue = [];
+        pending.forEach(target => commit({ target }));
+        const el = selector && area.querySelector(selector);
+        if (el && el !== document.activeElement) {
+          el.focus();
+          if (el.matches("input:not([type=checkbox])")) el.select();
+        }
+      };
+      document.addEventListener("pointerdown", () => { pressed = true; }, true);
+      for (const ev of ["pointerup", "pointercancel"]) {
+        document.addEventListener(ev, () => { pressed = false; setTimeout(flush, 0); }, true);
+      }
+      area.onchange = (e) => {
+        if (state.rendering) return;
+        if (!e.target.matches("input:not([type=checkbox]), textarea")) return commit(e);
+        queue.push(e.target);
+        setTimeout(flush, 0);
       };
     }
 
@@ -3277,13 +4238,16 @@
           });
         } else if (t.id === "bulkUrgencySelect" && t.value) {
           const nextUrgency = t.value === "normal" ? "" : t.value;
-          const keys = Array.from(state.tableSelected);
+          const keys = [...new Set(Array.from(state.tableSelected).flatMap(getSiblingKeys))];
           Promise.all(keys.map(k => saveTask(k, { fields: { urgency: nextUrgency } }, true))).then(() => {
             showToast(T.toastBulkUpdated);
             render();
           });
         }
       };
+
+      deferTextCommits(area);
+      bindTooltips();
 
       area.onkeydown = (e) => {
         const t = e.target;
@@ -3360,6 +4324,8 @@
           } else {
             openColumnFilterPopover(btn.dataset.tableFilter, btn);
           }
+        } else if (btn.dataset.openRowDetail) {
+          openRowDetailModal(btn.dataset.openRowDetail);
         } else if (btn.dataset.tableAction) {
           const action = btn.dataset.tableAction;
           if (action === "add-row") openAddRowModal();
@@ -3378,11 +4344,12 @@
           } else if (action === "clear-filters") {
             state.tableFilters = {};
             render();
-          } else if (action === "export-csv" || action === "copy-tsv") {
+          } else if (action === "export-xlsx" || action === "copy-tsv") {
             const allCols = getTableColumns();
             const visCols = allCols.filter(c => !state.tableHiddenCols[c.id]);
             const rows = getFilteredAndSortedTableRows(allCols);
-            exportTableDelimited(rows, visCols, action === "export-csv" ? "," : "\t", action === "export-csv");
+            if (action === "export-xlsx") exportTableXlsx(rows, visCols);
+            else copyTableTsv(rows, visCols);
           } else if (action === "bulk-done" || action === "bulk-open") {
             const targetDone = action === "bulk-done";
             const keys = Array.from(state.tableSelected);
@@ -3446,7 +4413,34 @@
       };
     }
 
+    // Names for screen readers, because most inputs only have a placeholder.
+    function labelControls() {
+      const tasks = new Map(getAllTasks().map(t => [t.key, t.step.action]));
+      const cols = new Map(getTableColumns().map(c => [c.id, c.label]));
+      const label = (selector, name) => document.querySelectorAll(`#contentArea ${selector}`).forEach((el, i) => el.setAttribute("aria-label", name(el, i)));
+      label("[data-task-toggle]", el => `${T.tableColDone}: ${tasks.get(el.dataset.taskToggle) || ""}`);
+      label("[data-task-pic]", el => `${T.tableColPic}: ${tasks.get(el.dataset.taskPic) || ""}`);
+      label("[data-task-note]", el => `${T.tableColNote}: ${tasks.get(el.dataset.taskNote) || ""}`);
+      label("[data-grid-key]", el => `${cols.get(el.dataset.gridCol)}, ${T.ariaRow} ${Number(el.dataset.rowIdx) + 1}`);
+      label("[data-table-select]", (el, i) => `${T.ariaSelectRow} ${i + 1}`);
+      label("[data-table-select-all]", () => T.ariaSelectAll);
+      label("[data-agg-col]", el => `${T.tableAggTitle}: ${cols.get(el.dataset.aggCol)}`);
+      label("[data-table-filter]", el => `${T.tableFilterTitle} ${cols.get(el.dataset.tableFilter)}`);
+      label("[data-kanban-move-id]", () => T.kanbanMoveTo);
+      label("#bulkStatusSelect", () => T.tableBulkStatus);
+      label("#bulkUrgencySelect", () => T.tableBulkPriority);
+      label("#bulkPicInput", () => T.tableBulkPicPlaceholder);
+      label("#gridFsSearchInput", () => T.searchPlaceholder);
+    }
+
+    // Replacing the page fires a change event on the removed input. The flag keeps that from saving twice.
     function render() {
+      if (state.rendering) return;
+      state.rendering = true;
+      try { drawPage(); } finally { state.rendering = false; }
+    }
+
+    function drawPage() {
       renderMetrics();
       document.getElementById("mainLayout").classList.toggle("kanban-mode", state.activeTab === "kanban" || state.activeTab === "table");
       if (state.activeTab === "owner") renderByOwner();
@@ -3454,6 +4448,7 @@
       else if (state.activeTab === "kanban") renderKanban();
       else if (state.activeTab === "table") renderTable();
       else renderGantt();
+      labelControls();
       updateActiveOutlineOnScroll();
     }
 
@@ -3495,19 +4490,8 @@
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const data = JSON.parse(await file.text());
-          state.records = data.records || {};
-          state.links = data.links || {};
-          if (data.meta && typeof data.meta === "object") {
-            state.meta = {
-              custom_columns: Array.isArray(data.meta.custom_columns) ? data.meta.custom_columns : [],
-              custom_items: Array.isArray(data.meta.custom_items) ? data.meta.custom_items : []
-            };
-          }
-          saveLocalCache();
-          renderFilterChips();
-          render();
-          showToast(T.toastImported);
+          const complete = await importState(JSON.parse(await file.text()));
+          showToast(complete ? T.toastImported : T.toastImportPartial);
         } catch (err) {
           showToast(T.toastBadJson);
         }
@@ -3517,7 +4501,7 @@
       document.getElementById("btnCancelAddRow").onclick = () => document.getElementById("addRowModal").classList.remove("open");
       document.getElementById("addRowForm").onsubmit = async (e) => {
         e.preventDefault();
-        const code = document.getElementById("newRowCode").value.trim() || `T${getEffectiveItems().length + 1}`;
+        const code = document.getElementById("newRowCode").value.trim() || nextRowCode();
         const title = document.getElementById("newRowTitle").value.trim();
         if (!title) return;
         const action = document.getElementById("newRowAction").value.trim() || title;
@@ -3566,15 +4550,90 @@
         showToast(T.toastColAdded);
       };
 
+      document.getElementById("btnCancelRowDetail").onclick = closeRowDetailModal;
+      document.getElementById("btnDeleteRow").onclick = async () => {
+        const meta = findTaskMetaByKey(state.editingDetailKey);
+        if (meta && await deleteCustomRow(meta.item.id)) closeRowDetailModal();
+      };
+      document.getElementById("detailDone").onchange = (e) => {
+        const doneCol = getDoneColumnId();
+        const defCol = getDefaultColumnId();
+        const sel = document.getElementById("detailStatus");
+        if (e.target.checked) sel.value = doneCol;
+        else if (sel.value === doneCol) sel.value = defCol;
+      };
+      document.getElementById("detailStatus").onchange = (e) => {
+        document.getElementById("detailDone").checked = e.target.value === getDoneColumnId();
+      };
+      document.getElementById("detailLinksList").onclick = (e) => {
+        const btn = e.target.closest("[data-detail-edit-link]");
+        if (!btn) return;
+        openLinkModal(btn.dataset.detailEditItem, btn.dataset.detailEditLink);
+      };
+      document.getElementById("rowDetailForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!state.editingDetailKey) return;
+        const key = state.editingDetailKey;
+        const meta = findTaskMetaByKey(key);
+        if (!meta) { closeRowDetailModal(); return; }
+        const row = { ...meta, key, rec: getTaskRecord(meta.item, meta.step, meta.idx) };
+        const allCols = getTableColumns();
+        const customCols = allCols.filter(c => c.custom);
+        const nextFields = {
+          code: document.getElementById("detailCode").value.trim(),
+          title: document.getElementById("detailTitle").value.trim(),
+          action: document.getElementById("detailAction").value.trim(),
+          ownerId: document.getElementById("detailOwner").value,
+          category: document.getElementById("detailCategory").value,
+          urgency: document.getElementById("detailUrgency").value,
+          deadline: document.getElementById("detailDeadline").value.trim(),
+          tags: document.getElementById("detailTags").value.split(",").map(s => s.trim()).filter(Boolean)
+        };
+        for (const col of customCols) {
+          const el = document.querySelector(`[data-detail-custom="${col.id}"]`);
+          if (!el) continue;
+          const raw = el.value.trim();
+          if (col.type === "number" || col.type === "currency" || col.type === "percent") {
+            nextFields[col.id] = raw === "" ? "" : (Number.isFinite(Number(raw)) ? Number(raw) : "");
+          } else {
+            nextFields[col.id] = raw;
+          }
+        }
+        const statusVal = document.getElementById("detailStatus").value;
+        const doneVal = document.getElementById("detailDone").checked;
+        const picVal = document.getElementById("detailPic").value.trim();
+        const noteVal = document.getElementById("detailNote").value;
+        if (!nextFields.code || !nextFields.title) {
+          document.getElementById(nextFields.title ? "detailCode" : "detailTitle").focus();
+          return;
+        }
+        if (!nextFields.action) delete nextFields.action;
+        // Save only what changed, so untouched cells keep following project-config.json.
+        const changed = Object.fromEntries(Object.entries(nextFields).filter(([id, val]) =>
+          JSON.stringify(val) !== JSON.stringify(getCellValue(row, allCols.find(c => c.id === id)))));
+        const patch = {};
+        if (statusVal !== row.rec.status || doneVal !== row.rec.done) { patch.done = doneVal; patch.status = statusVal; }
+        if (picVal !== row.rec.pic) patch.pic = picVal;
+        if (noteVal !== row.rec.note) patch.note = noteVal;
+        closeRowDetailModal();
+        if (!Object.keys(changed).length && !Object.keys(patch).length) return;
+        await saveRowFields(key, changed, patch);
+        showToast(T.toastRowUpdated);
+      };
+
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         if (state.openPopover) {
           closeTablePopover();
           return;
         }
+        if (askConfirm.cancel) { askConfirm.cancel(); return; }
+        if (state.editingSlot) { closeLinkModal(); return; }
+        if (state.editingDetailKey) { closeRowDetailModal(); return; }
+        const openModal = document.querySelector(".modal-backdrop.open");
+        if (openModal) { openModal.classList.remove("open"); return; }
         const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
         if (tag === "input" || tag === "select" || tag === "textarea") return;
-        if (document.querySelector(".modal-backdrop.open")) return;
         if (state.tableFullscreen) {
           state.tableFullscreen = false;
           document.body.style.overflow = "";

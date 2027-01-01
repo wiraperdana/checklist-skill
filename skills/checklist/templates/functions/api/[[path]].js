@@ -211,7 +211,7 @@ function getAuthMethods(env) {
   );
   return {
     emailOtp: (mode === "email-otp" || mode === "otp") && hasEmailDelivery && hasAllowlist,
-    totp: (mode === "totp" || mode === "otp") && hasTotp
+    totp: (mode === "totp" || mode === "otp") && hasTotp && hasAllowlist
   };
 }
 
@@ -232,7 +232,7 @@ function getSessionSecret(env) {
     (typeof env.SESSION_SECRET === "string" && env.SESSION_SECRET.trim()) ||
     (typeof env.RESET_KEY === "string" && env.RESET_KEY.trim()) ||
     (typeof env.TOTP_SECRET === "string" && env.TOTP_SECRET.trim()) ||
-    String(PROJECT_CONFIG?.project?.slug || "checklist")
+    ""
   );
 }
 
@@ -240,6 +240,23 @@ function getSessionTtlMs(env) {
   const hours = Number(env.SESSION_TTL_HOURS || DEFAULT_SESSION_HOURS);
   const safeHours = Number.isFinite(hours) && hours >= 1 && hours <= 720 ? hours : DEFAULT_SESSION_HOURS;
   return Math.floor(safeHours * 3600 * 1000);
+}
+
+// All members share one Authenticator secret, so wrong codes are counted for the whole board.
+// Every 5th wrong code locks TOTP login: 15 minutes, then doubling up to 24 hours. A valid login resets it.
+// The UPDATE claims an attempt before the code is checked, so parallel guesses cannot slip past the limit.
+async function claimTotpAttempt(db) {
+  const now = Date.now();
+  await db.prepare(
+    "INSERT OR IGNORE INTO checklist_otp_codes (email, code_hash, attempts, expires_at, created_at) VALUES ('totp-lock', '', 0, 0, ?1)"
+  ).bind(now).run();
+  const slot = await db.prepare(
+    `UPDATE checklist_otp_codes SET attempts = attempts + 1,
+       expires_at = CASE WHEN (attempts + 1) % 5 = 0
+         THEN ?1 + MIN(86400000, 900000 * (1 << MIN(7, (attempts + 1) / 5 - 1))) ELSE expires_at END
+     WHERE email = 'totp-lock' AND expires_at <= ?1 RETURNING attempts`
+  ).bind(now).first();
+  return Boolean(slot);
 }
 
 async function deliverOtpEmail(email, code, env) {
@@ -395,6 +412,10 @@ export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
 
+  if (AUTH_MODE !== "none" && !getSessionSecret(env)) {
+    return jsonResponse({ ok: false, error: "SESSION_SECRET is not configured." }, 503);
+  }
+
   if (!env.DB) {
     return jsonResponse({ ok: false, error: "D1 database binding 'DB' is not configured." }, 500);
   }
@@ -516,23 +537,26 @@ export async function onRequest(context) {
     if (!secret) {
       return jsonResponse({ ok: false, error: "TOTP_SECRET is not configured." }, 503);
     }
+    if (!(typeof env.ALLOWED_EMAILS === "string" && env.ALLOWED_EMAILS.trim())) {
+      return jsonResponse({ ok: false, error: "ALLOWED_EMAILS is not configured." }, 503);
+    }
     try {
       const body = await request.json();
       const code = String(body.code || "").replace(/\s+/g, "");
-      const rawIdentity = typeof body.email === "string" ? body.email.trim().slice(0, 120) : "";
-      if (typeof env.ALLOWED_EMAILS === "string" && env.ALLOWED_EMAILS.trim() && rawIdentity) {
-        const normalized = normalizeEmail(rawIdentity);
-        if (!normalized || !isEmailAllowed(normalized, env)) {
-          return jsonResponse({ ok: false, error: "This email is not authorized for this board." }, 403);
-        }
+      const email = normalizeEmail(body.email);
+      if (!email || !isEmailAllowed(email, env)) {
+        return jsonResponse({ ok: false, error: "This email is not authorized for this board." }, 403);
+      }
+      if (!(await claimTotpAttempt(env.DB))) {
+        return jsonResponse({ ok: false, error: "Too many wrong attempts. Try again later." }, 429);
       }
       const valid = await verifyTotpCode(secret, code);
       if (!valid) {
         return jsonResponse({ ok: false, error: "Invalid 6-digit Authenticator code." }, 401);
       }
-      const identity = rawIdentity || "Member";
-      const setCookie = await createSessionCookieHeader(identity, request, env);
-      return jsonResponse({ ok: true, email: identity }, 200, { "Set-Cookie": setCookie });
+      await env.DB.prepare("DELETE FROM checklist_otp_codes WHERE email = 'totp-lock'").run();
+      const setCookie = await createSessionCookieHeader(email, request, env);
+      return jsonResponse({ ok: true, email }, 200, { "Set-Cookie": setCookie });
     } catch (err) {
       return jsonResponse({ ok: false, error: "Failed to verify Authenticator code." }, 500);
     }
@@ -632,6 +656,21 @@ export async function onRequest(context) {
       });
     } catch (err) {
       return jsonResponse({ ok: false, error: "Failed to read checklist state." }, 500);
+    }
+  }
+
+  // Cleans up after a deleted custom row. Rows from project-config.json cannot be removed here.
+  if (url.pathname === "/api/task" && request.method === "DELETE") {
+    try {
+      const body = await request.json();
+      const taskKey = typeof body.taskKey === "string" ? body.taskKey.trim() : "";
+      if (!taskKey.startsWith("custom_") || taskKey.length > 120) {
+        return jsonResponse({ ok: false, error: "Only custom rows can be deleted." }, 400);
+      }
+      await env.DB.prepare("DELETE FROM checklist_tasks WHERE task_key = ?1").bind(taskKey).run();
+      return jsonResponse({ ok: true, taskKey });
+    } catch (err) {
+      return jsonResponse({ ok: false, error: "Failed to delete task." }, 500);
     }
   }
 
